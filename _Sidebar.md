@@ -1,4 +1,7 @@
-* [Mutable state management](mutable-state-management)
+* [What is a `ReactiveModel`](what-is-a-ReactiveModel)
+* [Local and Global `ReactiveModel`](Local-and-Global-ReactiveModel)
+  * [Local ReactiveModels](Local-ReactiveModels)
+  * [Global ReactiveModel  (Injector)](Global-ReactiveModel-Injector)* [Mutable state management](mutable-state-management)
 * [Immutable state management](immutable-state-management)
 * [New ReactiveModel](new-reactivemodel)
 * [`states_rebuilder` API](states_rebuilder-API)

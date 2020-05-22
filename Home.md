@@ -1,9 +1,9 @@
 Welcome to the states_rebuilder wiki!
 
 * [What is a `ReactiveModel`](#what-is-a-ReactiveModel)
-  * [Local and Global `ReactiveModel`](#Local-and-Global-ReactiveModel)
-    * [Local ReactiveModels](#Local-ReactiveModels)
-    * [Global ReactiveModel  (Injector)](#Global-ReactiveModel-Injector)
+* [Local and Global `ReactiveModel`](#Local-and-Global-ReactiveModel)
+  * [Local ReactiveModels](#Local-ReactiveModels)
+  * [Global ReactiveModel  (Injector)](#Global-ReactiveModel-Injector)
 * [Mutable state management](#Mutable-state-management)
 * [Immutable state management](#Immutable-state-management)
 * [New ReactiveModel](#New-ReactiveModel)

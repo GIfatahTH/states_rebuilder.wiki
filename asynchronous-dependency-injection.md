@@ -33,7 +33,7 @@ RM.get<Foo>(); // to get the injected instance decorated with ReactiveModel  (eq
 
 The limitation is that we can not inject a future that depended on another future until we are sure that the firs future resolves.
 
-Before this update to inject coupled futures we use this pattern:
+Normally to inject coupled futures we use this pattern:
 
 ```dart
 Injector(
@@ -74,7 +74,7 @@ In a real situation it is common to have three dependent futures :
 * A repository that uses the plugging. We must wait until it is initialized before we can inject the repository.
 * A service class that used the repository. We can not inject it before both futures are ready.
 
-With this update, you can easily inject dependent asynchronous objects.
+With asynchronous dependency injection, you can easily inject dependent asynchronous objects.
 
 Let's reproduce the above example with tree futures:
 
@@ -109,6 +109,12 @@ Injector(
 Notes that the three future are available to be used in all the app not only the third future.
 
 In this version, I added the `stateAsync` getter which is the value of the ReactiveModel wrapped inside a Future.
+
+Example:
+* [Plugging-Repository-Service example](#Plugging-Repository-Service-example)
+* [Flavor environment example](#Flavor-environment-example)
+
+## Plugging-Repository-Service example
 
 Here is a working demo example of a plugging, repository, service dependent futures:
 ```dart
@@ -229,6 +235,58 @@ class HomePage extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           crossAxisAlignment: CrossAxisAlignment.center,
         ),
+      ),
+    );
+  }
+}
+```
+
+## Flavor environment example
+
+```dart
+void main() {
+  Injector.env = 'prod';
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Injector(
+      inject: [
+        Inject.interface({
+          'prod': () => Future.delayed(
+                Duration(seconds: 2),
+                () => 'Production',
+              ),
+          'dev': () => Future.delayed(
+                Duration(seconds: 2),
+                () => 'Development',
+              ),
+        }),
+      ],
+      builder: (_) {
+        return MaterialApp(
+          home: HomePage(),
+        );
+      },
+    );
+  }
+}
+
+class HomePage extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(),
+      body: WhenRebuilderOr(
+        observe: () => RM.get<String>()
+          ..setState(
+            (s) => 'You are in the $s environment',
+            shouldAwait: true,
+          ),
+        onWaiting: () => Center(child: CircularProgressIndicator()),
+        builder: (_, rm) => Center(child: Text('${IN.get<String>()}')),
       ),
     );
   }

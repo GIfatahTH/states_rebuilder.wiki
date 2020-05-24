@@ -40,3 +40,32 @@ StateBuilder( //generic model is dynamic
   }
 )
 ```
+
+To get other non exposed models, we can use a ReactiveModel key.
+
+
+```dart
+final rmKey = RMKey();
+//
+.
+.
+.
+//
+StateBuilder<Foo>(
+    observeMany : [()=> RM.create(Foo()), RM.create<String>('string 1'), RM.create<String>('string 2')],
+    rmKey : rmKey,
+    builder : (context, fooRM){
+        //the exposed reactive model of type Foo.
+        assert(fooRM.state is Foo);
+        //We can get the foo instance using rmKey
+        assert(rmKey.get<Foo>().state is Foo);
+        //What about the String we have two.
+        //By default we get the first instance
+        assert(rmKey.get<String>().state == 'string 1');
+        //equivalently we can :
+        assert(rmKey.get<String>(0).state == 'string 1');
+        //To get the second instance we use 
+        assert(rmKey.get<String>(1).state == 'string 2');
+    }
+)
+```

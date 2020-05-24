@@ -8,6 +8,7 @@ Welcome to the states_rebuilder wiki!
 * [Mutable state management](https://github.com/GIfatahTH/states_rebuilder/wiki/mutable-state-management)
 * [Immutable state management](https://github.com/GIfatahTH/states_rebuilder/wiki/immutable-state-management)
 * [New ReactiveModel](https://github.com/GIfatahTH/states_rebuilder/wiki/new-reactivemodel)
+* [ReactiveModel key](https://github.com/GIfatahTH/states_rebuilder/wiki/reactivemodel_key)
 * [`states_rebuilder` API](https://github.com/GIfatahTH/states_rebuilder/wiki/states_rebuilder-API)
   * [StateBuilder](https://github.com/GIfatahTH/states_rebuilder/wiki/StateBuilder)
   * [WhenRebuilder and WhenRebuilderOr](https://github.com/GIfatahTH/states_rebuilder/wiki/WhenRebuilder-and-WhenRebuilderOr)

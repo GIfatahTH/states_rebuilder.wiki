@@ -22,9 +22,9 @@ The getters are :
       1- `ConnectionState.none`: Before executing any method of the model.  
       2- `ConnectionState.waiting`: While waiting for the end of an asynchronous task.   
       3- `ConnectionState.done`: After running a synchronous method or the end of a pending asynchronous task.  
-* **isIdle** : It's of bool type. it is true if `connectionState` is `ConnectionState.none`
-* **isWaiting**: It's of bool type. it is true if `connectionState` is `ConnectionState.waiting`
-* **hasError**: It's of bool type. it is true if the asynchronous task ends with an error.
+* **isIdle** : It's of bool type. It is true if `connectionState` is `ConnectionState.none`
+* **isWaiting**: It's of bool type. It is true if `connectionState` is `ConnectionState.waiting`
+* **hasError**: It's of bool type. It is true if the asynchronous task ends with an error.
 * **error**: Is of type dynamic. It holds the thrown error.
 * **hasData**: It is of type bool. It is true if the connectionState is done without any error.
 
@@ -37,7 +37,7 @@ The methods are:
    * setState works well with immutable and immutable state.
    * setState automatically handle async calls (futures or streams).
    * setState offers a clean interface to handle side effects.
-* **future**: return a `ReactiveModel<T>`. It awaits for a future from the state, create a new ReactiveModel mode, notify observer with the ConnectionState status.
+* **future**: return a `ReactiveModel<T>`. It awaits for a future from the state, create a new `ReactiveModel` mode, notify observer with the ConnectionState status.
 * **stream** return a `ReactiveModel<T>`. It listens to a stream from the state, create a new ReactiveModel model, subscribe to the stream and notify observers on data emitting.
 * **onError** a global error handler callback.
 * **whenConnectionState** Exhaustively switch over all the possible statuses of [connectionState]. Used mostly to return [Widget]s. It has four required parameters (`onIdle`, `onWaiting`, `onData` and `onError`).

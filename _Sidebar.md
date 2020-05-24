@@ -5,6 +5,7 @@
 * [Mutable state management](mutable-state-management)
 * [Immutable state management](immutable-state-management)
 * [New ReactiveModel](new-reactivemodel)
+* [ReactiveModel key](reactivemodel_key)
 * [`states_rebuilder` API](states_rebuilder-API)
   * [StateBuilder](StateBuilder)
   * [WhenRebuilder and WhenRebuilderOr](WhenRebuilder-and-WhenRebuilderOr)

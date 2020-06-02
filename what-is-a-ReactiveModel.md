@@ -35,13 +35,15 @@ The fields are:
 The methods are:
 * **setState**: return a `Future<void>`. It is used to mutate the state and notify listeners after state mutation. 
    * setState works well with immutable and immutable state.
-   * setState automatically handle async calls (futures or streams).
+   * setState automatically handle async calls (futures or streams) indistinguishably.
    * setState offers a clean interface to handle side effects.
 * **future**: return a `ReactiveModel<T>`. It awaits for a future from the state, create a new `ReactiveModel` mode, notify observer with the ConnectionState status.
 * **stream** return a `ReactiveModel<T>`. It listens to a stream from the state, create a new ReactiveModel model, subscribe to the stream and notify observers on data emitting.
-* **onError** a global error handler callback.
 * **whenConnectionState** Exhaustively switch over all the possible statuses of [connectionState]. Used mostly to return [Widget]s. It has four required parameters (`onIdle`, `onWaiting`, `onData` and `onError`).
 * **restToIdle** used to reset the async connection state to `isIdle`.
 * **restToHasData** used to reset the async connection state to `hasData`.
+* **onError** a global error handler callback.
 * **onData** a global on data handler callback.
 * **listenToRM** A callBack that exposed the `ReactiveModel` instance. It is used to listen to the `ReactiveModel` outside the widget tree.
+* **notify** : Notify observers to rebuild without changing the state.
+* **refresh** : recall the creation function.  

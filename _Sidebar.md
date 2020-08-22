@@ -1,4 +1,4 @@
-* [states_rebuilder using global functional injection form A to Z](functional_injection_form_a_to_z/00-functional_injection.md)
+* [states_rebuilder using global functional injection form A to Z](00-functional_injection)
 * [What is a `ReactiveModel`](what-is-a-ReactiveModel)
 * [Local and Global `ReactiveModel`](Local-and-Global-ReactiveModel)
   * [Local ReactiveModels](Local-ReactiveModels)

@@ -1,0 +1,276 @@
+This is a count down timer example.
+
+Let's start by defining the three states of our countdown timer:
+
+
+```dart
+enum TimerStatus { ready, running, paused }
+```
+
+We will use a stream to generate the ticks of the countdown timer.
+```dart
+final Injected<int> timer = RM.injectStream<int>(
+  () => Stream.periodic(Duration(seconds: 1), (num) => num + 1),
+  initialValue: 0,
+  onInitialized: (_) {
+    //We want to pause the subscription and set the timerState to the ready state
+    //after first initializing the injected timer
+    timer.subscription.pause();
+    timerStatus.state = TimerStatus.ready;
+  },
+);
+```
+
+
+Now, injecting the `TimerStatus` enums
+```dart
+final timerStatus = RM.inject<TimerStatus>(
+  () => TimerStatus.ready,
+
+  //onData (each time timerStatus is changed)
+  onData: (timerStatus) {
+    switch (timerStatus) {
+      //case timerStatus is running we resume the subscription
+      case TimerStatus.running:
+        timer.subscription.resume();
+        break;
+      //for other cases we pause the subscription
+      case TimerStatus.ready:
+      case TimerStatus.paused:
+      default:
+        if (!timer.subscription.isPaused) {
+          //To avoid pausing more than once. (doc: If the subscription is paused more than once, an equal number of resumes must be performed to resume the stream.)
+          timer.subscription.pause();
+        }
+        break;
+    }
+  },
+);
+```
+
+
+We will use a calculated duration model to convert the ticks of the stream to a countdown timer.
+
+```dart
+// the initial timer value
+final initialTimer = 60;
+
+
+final duration = RM.injectComputed<int>(
+
+  //Becaus the the invoked compute method is async we use computeAsync
+  computeAsync: (_) async* {
+    int d = initialTimer - timer.state;
+    if (d < 1) {
+      //at the end of the countdown reset and stop the timer
+      await timer.refresh();
+      //refresh is an async method, we have to await for it.
+    }
+    yield d;
+  },
+  //As we are using an async computation, we must defined the dependance explicitly
+  asyncDependsOn: [timer],
+  initialState: initialTimer,
+);
+```
+
+In states_rebuilder, we need to distinguish between sync (returns void an object) and async computation (returns Future or Stream).
+
+For the synchronous calculation, we use the `compute` parameter and the dependence of the other injected models is deduced automatically. While for asynchronous computation we have to use `computeAsync` and provide the dependency manually using the `asyncDependsOn` parameter.
+
+The UI will look like this:
+
+```dart
+class TimerApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: duration.rebuilder(
+        () => Text('${duration.state}'),
+      ),
+    );
+  }
+}
+```
+
+Here are the events we could call:
+
+```dart
+void _pause() {
+  timerStatus.state = TimerStatus.paused;
+  //after setting the state to TimerStatus.paused, the onData of timerStatus is invoked and the stream is paused
+}
+
+void _resume() {
+  timerStatus.state = TimerStatus.running;
+  //after setting the state to TimerStatus.running, the onData of timerStatus is invoked and the stream is resumed
+
+}
+
+
+//reset and stop the countdown timer
+void _reset() {
+  //refreshing the state will close the current stream and restart new one, and call onInitialized callback which pauses the subscription.
+  timer.refresh();
+  //the stream is paused in the initial state
+}
+
+//reset and restart the timer from initial value
+void _restart() {
+  timer.refresh();
+  //refreshing the state will close the current stream and restart new one, and call onInitialized callback which pauses the subscription.
+
+  timerStatus.state = TimerStatus.running;
+  //the stream will run again
+}
+```
+
+## test
+
+```dart
+void main() {
+  testWidgets('initial build', (tester) async {
+    await tester.pumpWidget(TimerApp());
+    //expect to see 60 displayed
+    expect(find.text('60'), findsOneWidget);
+    expect(timerStatus.state, TimerStatus.ready);
+  });
+
+  testWidgets('Start timer', (tester) async {
+    await tester.pumpWidget(TimerApp());
+    //start the countdown by calling _resume method
+    _resume();
+    await tester.pump();
+    expect(timerStatus.state, TimerStatus.running);
+    //timer is started 60 => 59 => 58 => 57
+    await tester.pump(Duration(seconds: 1));
+    expect(find.text('59'), findsOneWidget);
+
+    await tester.pump(Duration(seconds: 1));
+    expect(find.text('58'), findsOneWidget);
+
+    await tester.pump(Duration(seconds: 1));
+    expect(find.text('57'), findsOneWidget);
+  });
+
+  testWidgets('Pause timer', (tester) async {
+    await tester.pumpWidget(TimerApp());
+    _resume();
+
+    await tester.pump(Duration(seconds: 3));
+    expect(find.text('57'), findsOneWidget);
+
+    //pausing the timer
+    _pause();
+    await tester.pump();
+    expect(timerStatus.state, TimerStatus.paused);
+
+    await tester.pump(Duration(seconds: 3));
+    //after 3 seconds it still display 57
+    expect(find.text('57'), findsOneWidget);
+  });
+
+  testWidgets('Pause and resume timer', (tester) async {
+    await tester.pumpWidget(TimerApp());
+    _resume();
+    await tester.pump(Duration(seconds: 3));
+    //
+    _pause();
+    await tester.pump();
+    expect(timerStatus.state, TimerStatus.paused);
+    expect(find.text('57'), findsOneWidget);
+
+    //resuming the timer
+    _resume();
+    await tester.pump(Duration(seconds: 1));
+    expect(find.text('56'), findsOneWidget);
+    await tester.pump(Duration(seconds: 1));
+    expect(find.text('55'), findsOneWidget);
+    await tester.pump(Duration(seconds: 1));
+    expect(find.text('54'), findsOneWidget);
+  });
+
+  testWidgets('Restart timer while running', (tester) async {
+    await tester.pumpWidget(TimerApp());
+    _resume();
+    await tester.pump(Duration(seconds: 3));
+    expect(find.text('57'), findsOneWidget);
+
+    //stop the timer and reset to 60 and start the timer
+    _restart();
+    await tester.pump();
+    expect(find.text('60'), findsOneWidget);
+    await tester.pump(Duration(seconds: 1));
+    expect(find.text('59'), findsOneWidget);
+    await tester.pump(Duration(seconds: 1));
+    expect(find.text('58'), findsOneWidget);
+  });
+
+  testWidgets('Reset timer while stopped', (tester) async {
+    await tester.pumpWidget(TimerApp());
+    _resume();
+    await tester.pump(Duration(seconds: 3));
+    expect(find.text('57'), findsOneWidget);
+    _pause();
+    await tester.pump();
+
+    //pausing the timer and reset to 60 and stop
+    _reset();
+    await tester.pump();
+    expect(find.text('60'), findsOneWidget);
+    await tester.pump(Duration(seconds: 1));
+    expect(find.text('60'), findsOneWidget);
+    await tester.pump(Duration(seconds: 1));
+    expect(find.text('60'), findsOneWidget);
+  });
+
+  testWidgets('Auto reset timer after done', (tester) async {
+    await tester.pumpWidget(TimerApp());
+    _resume();
+    await tester.pump();
+    expect(find.text('60'), findsOneWidget);
+    await tester.pump(Duration(seconds: 1));
+    expect(find.text('59'), findsOneWidget);
+    await tester.pump(Duration(seconds: 1));
+    expect(find.text('58'), findsOneWidget);
+    // after 60 second the timer is reset to initial value and stops
+    await tester.pump(Duration(seconds: 56));
+    expect(find.text('2'), findsOneWidget);
+    await tester.pump(Duration(seconds: 1));
+    expect(find.text('1'), findsOneWidget);
+    await tester.pump(Duration(seconds: 1));
+    expect(find.text('60'), findsOneWidget);
+    await tester.pump(Duration(seconds: 1));
+    expect(find.text('60'), findsOneWidget);
+  });
+}
+```
+
+
+
+Here you find the full operational test ([link](https://github.com/GIfatahTH/states_rebuilder/states_rebuilder_package/test/injected_a_to_z/13-count_down_timer_test.dart))
+
+To see more complete apps, link to: 
+* [**User posts and comments (Using global functional injection)**](https://github.com/GIfatahTH/states_rebuilder/examples/007-2-clean_architecture_dane_mackier_app_with_functional_injection)
+* [**Todo MVC with immutable state and firebase cloud service (Using global functional injection)**](https://github.com/GIfatahTH/states_rebuilder/examples/009-1-2-clean_architecture_todo_mvc_cloud_firestore_immutable_state_with_functional_injection)
+* [**Todo MVC with mutable state and sharedPreferences for persistence (Using global functional injection)**](https://github.com/GIfatahTH/states_rebuilder/examples/009-2-2-clean_architecture_todo_mvc_mutable_state-with__functional_injection)
+* [**Todo MVC following flutter_bloc library approach (Using global functional injection)**](https://github.com/GIfatahTH/states_rebuilder/examples/09-3-2-todo_mvc_the_flutter_bloc_way_with__functional_injection)
+
+## Tutorial contents :
+
+1. [Simple counter app](01-simple_counter.md)
+2. [Simple counter app with random error](02-simple_counter_with_random_error..md)
+3. [Computed counter](03-computed_counter.md)
+4. [The `isWaiting` and `hasError` state of a computed counter](04-computed_counter_awaiting_and_error_state.md)
+5. [Authentication and fetching products example](05-authentication_and_fetch_products.md)
+6. [User auto log in example](06-user_auto_log_in.md)
+7. [Mutable state management](07-mutable_state_management.md)
+8. [Immutable state management](08-immutable_state_management.md)
+9. [Flavors and Development environments](09_flavor.md)
+10. [Undo / redo a state](10-undo_redo_state.md)
+11. [Side effects without BuildContext](11-side_effects_without_buildContext.md)
+12. [Timer example](12.timer.md)
+13. [countdown timer example](13-count_down_timer.md)
+14. [Search app](14-search_app.md)
+15. [Exceptions](15-exceptions.md)

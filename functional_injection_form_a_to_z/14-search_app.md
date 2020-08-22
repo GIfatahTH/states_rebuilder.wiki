@@ -1,0 +1,180 @@
+In this example we will show a list of users matching the input search query. The search query is debounced by 500 milliseconds.
+
+
+Let's use this fake searchRepository
+```dart
+class SearchRepository {
+  //
+  Future<List<String>> getUsers(String param) async {
+    await Future.delayed(Duration(seconds: 1));
+    return _data.where((e) => e.startsWith(param)).toList();
+  }
+
+  final _data = [
+    'Dorie Nelligan',
+    'Janine Pettey',
+    'Ji Hadsell',
+    'Palmer Deatherage',
+    'Dionne Hakala',
+    'Lyndon Fabry',
+    'Frieda Huneke',
+    'Lakeesha Walts',
+    'Cherelle Kenyon',
+    'Janine Ballin',
+  ];
+}
+```
+
+## Injection
+```dart
+//Inject the SearchRepository
+final searchRepo = RM.inject(() => SearchRepository());
+
+//Inject the query (Here is a String but can be any Class with multiple query parameters)
+final Injected<String> query = RM.inject(
+  () => '',
+  //onData is called when the query is changed successfully.
+  //fetchedData is refresh which means :
+  // - any pending future will be canceled.
+  // - a new search request is called
+  onData: (_) => fetchedUsers.refresh(),
+);
+
+//Inject the list of fetched user
+final fetchedUsers = RM.injectFuture(
+  () => searchRepo.state.getUsers(query.state),
+);
+```
+## UI
+
+```dart
+class UserSearcher extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: query.rebuilder(
+        () {
+          return query.state.isEmpty
+              ? Text('Please enter a user name!')
+              : fetchedUsers.whenRebuilderOr(
+                  onWaiting: () => CircularProgressIndicator(),
+                  builder: () {
+                    return Column(
+                      children: fetchedUsers.state.map((e) => Text(e)).toList(),
+                    );
+                  },
+                );
+        },
+      ),
+    );
+  }
+}
+```
+
+## test
+```dart
+//This should be the onChanged of a TextFiled
+void _onChanged(String value) {
+  query.setState(
+    (s) => value,
+    debounceDelay: 500,
+  );
+}
+```
+
+```dart
+
+void main() {
+  testWidgets('initial build', (tester) async {
+    await tester.pumpWidget(UserSearcher());
+    //As query is empty we see 'Please enter a user name!'
+    expect(find.text('Please enter a user name!'), findsOneWidget);
+  });
+
+  testWidgets('Search works', (tester) async {
+    await tester.pumpWidget(UserSearcher());
+
+    //Enter the letter 'D'
+    _onChanged('D');
+    await tester.pump();
+    //Nothing is changed we must wait for the delay of debounce
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    //After 500 ms
+    await tester.pump(Duration(milliseconds: 500));
+    //The search started
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    //After one second
+    await tester.pump(Duration(seconds: 1));
+    //We get two user that starts with 'D'
+    expect(find.byType(Text), findsNWidgets(2));
+    expect(find.text('Dorie Nelligan'), findsOneWidget);
+    expect(find.text('Dionne Hakala'), findsOneWidget);
+  });
+
+  testWidgets('Search is debounced', (tester) async {
+    await tester.pumpWidget(UserSearcher());
+
+    //Search for 'J'
+    _onChanged('J');
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    //The delay of debounce
+    await tester.pump(Duration(milliseconds: 500));
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    await tester.pump(Duration(seconds: 1));
+    //We expect to have three result
+    expect(find.byType(Text), findsNWidgets(3));
+    expect(find.text('Janine Pettey'), findsOneWidget);
+    expect(find.text('Ji Hadsell'), findsOneWidget);
+    expect(find.text('Janine Ballin'), findsOneWidget);
+
+    //Search for 'Ja
+    _onChanged('Ja');
+    //before the end of debounce time
+    await tester.pump(Duration(milliseconds: 400));
+    //we still have the last three result
+    expect(find.byType(Text), findsNWidgets(3));
+
+    //update the search
+    _onChanged('Jan');
+    await tester.pump(Duration(milliseconds: 400));
+    expect(find.byType(Text), findsNWidgets(3));
+    //update the search before the end of debounce time
+    _onChanged('Jani');
+    //After the debounce time the search start
+    await tester.pump(Duration(milliseconds: 500));
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    await tester.pump(Duration(seconds: 1));
+    //We get two result
+    expect(find.byType(Text), findsNWidgets(2));
+    expect(find.text('Janine Pettey'), findsOneWidget);
+    expect(find.text('Ji Hadsell'), findsNothing);
+    expect(find.text('Janine Ballin'), findsOneWidget);
+  });
+}
+```
+
+
+Here you find the full operational test ([link](https://github.com/GIfatahTH/states_rebuilder/states_rebuilder_package/test/injected_a_to_z/14-search_app_test.dart))
+
+To see more complete apps, link to: 
+* [**GitHub use search app**](https://github.com/GIfatahTH/states_rebuilder/examples/011-github_search_app)
+
+## Tutorial contents :
+
+1. [Simple counter app](01-simple_counter.md)
+2. [Simple counter app with random error](02-simple_counter_with_random_error..md)
+3. [Computed counter](03-computed_counter.md)
+4. [The `isWaiting` and `hasError` state of a computed counter](04-computed_counter_awaiting_and_error_state.md)
+5. [Authentication and fetching products example](05-authentication_and_fetch_products.md)
+6. [User auto log in example](06-user_auto_log_in.md)
+7. [Mutable state management](07-mutable_state_management.md)
+8. [Immutable state management](08-immutable_state_management.md)
+9. [Flavors and Development environments](09_flavor.md)
+10. [Undo / redo a state](10-undo_redo_state.md)
+11. [Side effects without `BuildContext`](11-side_effects_without_buildContext.md)
+12. [Timer example](12.timer.md)
+13. [countdown timer example](13-count_down_timer.md)
+14. [Search app](14-search_app.md)
+15. [Exceptions](15-exceptions.md)

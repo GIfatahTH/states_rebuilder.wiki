@@ -1,6 +1,8 @@
 Welcome to the states_rebuilder wiki!
 
+* [states_rebuilder using global functional injection form A to Z](https://github.com/GIfatahTH/states_rebuilder/wiki/00-functional_injection)
 
+//
 * [What is a `ReactiveModel`](https://github.com/GIfatahTH/states_rebuilder/wiki/what-is-a-ReactiveModel)
 * [Local and Global `ReactiveModel`](https://github.com/GIfatahTH/states_rebuilder/wiki/Local-and-Global-ReactiveModel)
   * [Local ReactiveModels](https://github.com/GIfatahTH/states_rebuilder/wiki/Local-ReactiveModels)

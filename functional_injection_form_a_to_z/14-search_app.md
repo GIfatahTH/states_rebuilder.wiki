@@ -156,10 +156,10 @@ void main() {
 ```
 
 
-Here you find the full operational test ([link]https://github.com/GIfatahTH/states_rebuilder/tree/master/tree/master/states_rebuilder_package/test/injected_a_to_z/14-search_app_test.dart))
+Here you find the full operational test ([link](https://github.com/GIfatahTH/states_rebuilder/tree/master/tree/master/states_rebuilder_package/test/injected_a_to_z/14-search_app_test.dart))
 
 To see more complete apps, link to: 
-* [**GitHub use search app**]https://github.com/GIfatahTH/states_rebuilder/tree/master/examples/011-github_search_app)
+* [**GitHub use search app**](https://github.com/GIfatahTH/states_rebuilder/tree/master/examples/011-github_search_app)
 
 ## Tutorial contents :
 

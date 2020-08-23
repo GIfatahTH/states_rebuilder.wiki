@@ -130,13 +130,13 @@ void main() {
 }
 ```
 
-Here you find the full operational test ([link]https://github.com/GIfatahTH/states_rebuilder/tree/master/tree/master/states_rebuilder_package/test/injected_a_to_z/11-side_effects_without_context_test.dart))
+Here you find the full operational test ([link](https://github.com/GIfatahTH/states_rebuilder/tree/master/tree/master/states_rebuilder_package/test/injected_a_to_z/11-side_effects_without_context_test.dart))
 
 To see more complete apps, link to: 
-* [**User posts and comments (Using global functional injection)**]https://github.com/GIfatahTH/states_rebuilder/tree/master/examples/007-2-clean_architecture_dane_mackier_app_with_functional_injection)
-* [**Todo MVC with immutable state and firebase cloud service (Using global functional injection)**]https://github.com/GIfatahTH/states_rebuilder/tree/master/examples/009-1-2-clean_architecture_todo_mvc_cloud_firestore_immutable_state_with_functional_injection)
-* [**Todo MVC with mutable state and sharedPreferences for persistence (Using global functional injection)**]https://github.com/GIfatahTH/states_rebuilder/tree/master/examples/009-2-2-clean_architecture_todo_mvc_mutable_state-with__functional_injection)
-* [**Todo MVC following flutter_bloc library approach (Using global functional injection)**]https://github.com/GIfatahTH/states_rebuilder/tree/master/examples/09-3-2-todo_mvc_the_flutter_bloc_way_with__functional_injection)
+* [**User posts and comments (Using global functional injection)**](https://github.com/GIfatahTH/states_rebuilder/tree/master/examples/007-2-clean_architecture_dane_mackier_app_with_functional_injection)
+* [**Todo MVC with immutable state and firebase cloud service (Using global functional injection)**](https://github.com/GIfatahTH/states_rebuilder/tree/master/examples/009-1-2-clean_architecture_todo_mvc_cloud_firestore_immutable_state_with_functional_injection)
+* [**Todo MVC with mutable state and sharedPreferences for persistence (Using global functional injection)**](https://github.com/GIfatahTH/states_rebuilder/tree/master/examples/009-2-2-clean_architecture_todo_mvc_mutable_state-with__functional_injection)
+* [**Todo MVC following flutter_bloc library approach (Using global functional injection)**](https://github.com/GIfatahTH/states_rebuilder/tree/master/examples/09-3-2-todo_mvc_the_flutter_bloc_way_with__functional_injection)
 
 ## Tutorial contents :
 

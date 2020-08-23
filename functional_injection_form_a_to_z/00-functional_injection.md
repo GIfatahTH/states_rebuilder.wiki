@@ -1,4 +1,4 @@
-To inject dependency in states_rebuilder, you can use:
+To inject dependency in `states_rebuilder`, you can use:
 * `Injector` widget (old approach):
     * Injection
         ```dart
@@ -15,7 +15,7 @@ To inject dependency in states_rebuilder, you can use:
         //to set the state
         fooRM.setState((s)=> ....);
         ```
-    * In test we can inject a fake implementation fo Foo.
+    * In test we can inject a fake implementation fo `Foo`.
         ```dart
         Injector.enableTestMode = true;
         Injector(
@@ -33,14 +33,14 @@ To inject dependency in states_rebuilder, you can use:
         final Injected<Foo> foo = RM.inject(()=> Foo());
         ```
     * To consume an injected model:
-        Use the global foo variable
+        Use the global `foo` variable
         ```dart
         //to get the state
         final Foo foo = foo.state;
         //to set the state
         foo.setState((s)=> ....);
         ```
-    * In test we can inject a fake implementation fo Foo.
+    * In test we can inject a fake implementation fo `Foo`.
         ```dart
         //Using a fake implementation of Foo in test
         foo.injectMock(()=> FooFake())
@@ -50,12 +50,12 @@ Global functional injection, use good global variables, not evil ones. They are 
 
 In this tutorial, I will go with functional injection form basic concepts to more advanced once.
 To allow me focus on states_rebuilder concepts rather than Flutter ones, I choose to relay on tests so that the UI is very basic.
-Another benefic of using the test approach is that I want to show how easy testing a code written with states_rebuilder.
+Another benefic of using the test approach is that I want to show how easy testing a code written with `states_rebuilder`.
 
 ## Tutorial content:
 
 1. [Simple counter app](01-simple_counter)
-2. [Simple counter app with random error](02-simple_counter_with_random_error.)
+2. [Simple counter app with random error](02-simple_counter_with_random_error)
 3. [Computed counter](03-computed_counter)
 4. [The `isWaiting` and `hasError` state of a computed counter](04-computed_counter_awaiting_and_error_state)
 5. [Authentication and fetching products example](05-authentication_and_fetch_products)

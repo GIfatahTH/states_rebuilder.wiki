@@ -1,6 +1,6 @@
 
 
-Here you find the full operational test ([link](https://github.com/GIfatahTH/states_rebuilder/tree/master/tree/master/states_rebuilder_package/test/injected_a_to_z/15-exceptions_test.dart))
+Here you find the full operational test ([link](https://github.com/GIfatahTH/states_rebuilder/tree/master/tree/master/states_rebuilder_package/test/injected_a_to_z/17-exceptions_test.dart))
 
 To see more complete apps, link to: 
 * [**countdown timer (Using global functional injection)**](https://github.com/GIfatahTH/states_rebuilder/tree/master/examples/004-2-countdown_timer_with_functional_injection)
@@ -25,4 +25,6 @@ To see more complete apps, link to:
 12. [Timer example](12.timer)
 13. [countdown timer example](13-count_down_timer)
 14. [Search app](14-search_app)
-15. [Exceptions](15-exceptions)
+15. [Localizations example](15-localizations)
+16. [Localizations with plurals example](16-localizations_with_plurals)
+17. [Exceptions](17-exceptions)

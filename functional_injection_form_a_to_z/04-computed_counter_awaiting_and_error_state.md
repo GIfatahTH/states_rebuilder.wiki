@@ -208,4 +208,6 @@ To see more complete apps, link to:
 12. [Timer example](12.timer)
 13. [countdown timer example](13-count_down_timer)
 14. [Search app](14-search_app)
-15. [Exceptions](15-exceptions)
+15. [Localizations example](15-localizations)
+16. [Localizations with plurals example](16-localizations_with_plurals)
+17. [Exceptions](17-exceptions)

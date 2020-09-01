@@ -3,7 +3,8 @@
 ## Injection
 First, create a global counter variable and inject a "0".
 ```dart
- final Injected<int> counter = RM.inject<int>(() => 0);
+ final Injected<int> counter = RM.inject<int>(() => 0,
+ );
 ```
 > `RM.inject` is used to inject primitives, enumerations, and plain dart objects.
 > To inject Futures, Streams, flavors or  computed objects, we use respectively `RM.injectFuture`,` RM.injectStream`, `RM.injectFlavor` and` RM.injectComputed`. (In this series, we will go through all of these types of injection).
@@ -165,6 +166,12 @@ final Injected<int> counter = RM.inject<int>(
   //To manually dispose the model, set autoDisposeWhenNotUsed, and 
   //call the dispose() method.
   autoDisposeWhenNotUsed: true // default to true
+
+  //If not null an informative message about the state is printed in the console.
+  //
+  //The provided String will be added at the beginning of the message.
+  debugPrintWhenNotifiedPreMessage: 'computedCounter',
+
 );
 ```
 
@@ -228,3 +235,4 @@ To see more complete apps, link to:
 15. [Localizations example](15-localizations)
 16. [Localizations with plurals example](16-localizations_with_plurals)
 17. [Exceptions](17-exceptions)
+18. [Debugging](18-debug_printing)

@@ -232,3 +232,4 @@ Here you find the full operational test ([link](https://github.com/GIfatahTH/sta
 16. [Localizations with plurals example](16-localizations_with_plurals)
 17. [Exceptions](17-exceptions)
 18. [Debugging](18-debug_printing)
+19. [Performance](19-performance)

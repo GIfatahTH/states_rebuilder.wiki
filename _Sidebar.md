@@ -1,4 +1,5 @@
 * [states_rebuilder using global functional injection form A to Z](00-functional_injection)
+* [Navigate and show dialogs, menus, bottom sheets and snackBars without `BuildContext`](side_effects_without_buildContext)
 * [What is a `ReactiveModel`](what-is-a-ReactiveModel)
 * [Local and Global `ReactiveModel`](Local-and-Global-ReactiveModel)
   * [Local ReactiveModels](Local-ReactiveModels)

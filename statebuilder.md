@@ -40,14 +40,17 @@ StateBuilder<T>(
   // If true all model will be disposed when the widget is removed from the widget tree
   disposeModels: true,
 
-  // A list of observable objects to which this widget will subscribe.
-  //May be deprecated in a future release
-  //Removed since version 2.0.0
-  models: [model1, model2]
-  // like models but more preferment
+  // an observer model to which this widget will subscribe.
   observe : ()=> model1
   // like observe but for observing more than one model
   observeMany : [()=>model1, ()=>model2]
+
+  shouldRebuild: (ReactiveModel<T> exposedModel){
+    //Returns bool. if true the widget will rebuild if notified.
+    
+    //By default StateBuilder will rebuild only if the notifying model has data.
+    return exposedModel.hasData.
+  }
 
   // Tag to be used to filer notification from observable classes.
   // It can be any type of data, but when it is a List, 
@@ -62,6 +65,7 @@ StateBuilder<T>(
    watch: (ReactiveModel<T> exposedModel) {
     //Specify the parts of the state to be monitored so that the notification is not sent unless this part changes
   },
+
 
   builder: (BuildContext context, ReactiveModel<T> exposedModel){
     /// [BuildContext] can be used as the default tag of this widget.

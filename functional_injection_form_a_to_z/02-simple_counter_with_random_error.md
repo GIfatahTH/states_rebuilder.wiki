@@ -148,7 +148,7 @@ void main() {
 }
 ```
 
-Here you find the full operational test ([link](https://github.com/GIfatahTH/states_rebuilder/tree/master/tree/master/states_rebuilder_package/test/injected_a_to_z/02-counter_with_error_test.dart))
+Here you find the full operational test ([link](https://github.com/GIfatahTH/states_rebuilder/tree/master/states_rebuilder_package/test/injected_a_to_z/02-counter_with_error_test.dart))
 
 To see more complete apps, link to: 
 * [**User posts and comments (Using global functional injection)**](https://github.com/GIfatahTH/states_rebuilder/tree/master/examples/007-2-clean_architecture_dane_mackier_app_with_functional_injection)
@@ -165,14 +165,17 @@ To see more complete apps, link to:
 4. [The `isWaiting` and `hasError` state of a computed counter](04-computed_counter_awaiting_and_error_state)
 5. [Authentication and fetching products example](05-authentication_and_fetch_products)
 6. [User auto log in example](06-user_auto_log_in)
-7. [Mutable state management](07-mutable_state_management)
-8. [Immutable state management](08-immutable_state_management)
-9. [Flavors and Development environments](09_flavor)
-10. [Undo / redo a state](10-undo_redo_state)
-11. [Side effects without BuildContext](11-side_effects_without_buildContext)
-12. [Timer example](12.timer)
-13. [countdown timer example](13-count_down_timer)
-14. [Search app](14-search_app)
-15. [Localizations example](15-localizations)
-16. [Localizations with plurals example](16-localizations_with_plurals)
-17. [Exceptions](17-exceptions)
+7. [Merging/combining many injected models](05-merging_injected_models)
+8. [Mutable state management](07-mutable_state_management)
+9. [Immutable state management](08-immutable_state_management)
+10. [Flavors and Development environments](09_flavor)
+11. [Undo / redo a state](10-undo_redo_state)
+12. [Side effects without BuildContext](11-side_effects_without_buildContext)13. [Timer example](12.timer)
+14. [countdown timer example](13-count_down_timer)
+15. [Search app](14-search_app)
+16. [Localizations example](15-localizations)
+17. [Localizations with plurals example](16-localizations_with_plurals)
+18. [Persist the state in a localStorage](17-persisting_the_state)
+19. [Exceptions](17-exceptions)
+20. [Debugging](18-debug_printing)
+21. [Performance](19-performance)

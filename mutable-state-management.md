@@ -1,4 +1,6 @@
 ## Mutable state management
+
+
 to deal with mutable objects use:
 - the `state` getter,
 - the `setState` method to mutate the state, and
@@ -37,6 +39,9 @@ Injector(
   }
 )
 ```
+
+> For mutable state management with global function injection head to [link](07-mutable_state_management)
+
 * Fetching the product list,
   - *for global ReactiveModel use:* 
 ```dart

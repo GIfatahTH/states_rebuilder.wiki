@@ -39,6 +39,10 @@ Injector(
   }
 )
 ```
+
+> For immutable state management with global function injection head to [link](08-immutable_state_management)
+
+
 * Fetching the product list,
 - for global ReactiveModel use: 
 

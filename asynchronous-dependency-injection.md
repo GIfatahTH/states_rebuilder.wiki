@@ -1,5 +1,7 @@
 ## Asynchronous Dependency Injection
 
+
+
 With states_rebuilder as dependency injection you can :
 * Inject a primitive value or enum :
     ```dart
@@ -240,6 +242,9 @@ class HomePage extends StatelessWidget {
   }
 }
 ```
+
+> For asynchronous global function injection head to [link](08-00-functional_injection)
+
 
 ## Flavor environment example
 

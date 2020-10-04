@@ -29,6 +29,7 @@ class SharedPreferencesImp implements IPersistStore {
   @override
   Future<void> write<T>(String key, T value) {
     return _sharedPreferences.setString(key, value as String);
+    //You can throw custom exceptions here.
   }
 
   @override
@@ -50,17 +51,23 @@ This is the hard part.
 ```dart
 final counter = RM.inject<int>(
   () => 0,
-  persist: PersistState(
+  persist:()=> PersistState(
     key: 'counter1',
     toJson: (state) => '$state',
     fromJson: (json) => int.parse(json),
   ),
+  onError: (err, stack){
+    //If the persistance fails, the error is captured here, and the state is undone to the
+    //last valid state
+  }
 );
 ```
 The `persist` parameter takes an instance of `PersistState` :
 - `key`: is a String identifier of the state to be used in the `localStorage`.
 - `toJson`: callbacks that expose the current state and return a `String` representation of the state.
 - `fromJson`: Callback that exposes a `String` representation of the state and returns the parsed state.
+
+> Persistance is done optimistically, that is the state is mutated and the persistance is performed in the background. If the persistance fails, the state is undone the the old state before persistance, and onError hook is invoked.
 
 > We will see later with more complex objects.
 
@@ -69,7 +76,7 @@ The `persist` parameter takes an instance of `PersistState` :
 ```dart
 void main() async {
 
-  //Pass the IPersistStore you created to  states_rebuilder and wait for it to initialize.
+  //Pass the persistance provider you created to  states_rebuilder and wait for it to initialize.
   await RM.localStorageInitializer(SharedPreferencesImp());
   runApp(MyApp());
 }
@@ -77,6 +84,20 @@ void main() async {
 That all you need to do! Now states_rebuilder takes the state object and saves it to persisted storage whenever it changes. Then on app launch, it retrieves this persisted state and uses it.
 
 Likewise, you can use `RM.injectFuture` to persist the state of a Future. When restarting the app, the future will not be triggered unless you trigger it manually using the `Injected.refresh` method.
+
+>The persistance provider implementation defined in the main method is the default implementation used by any `PersistState`. In some cases we may want to use another persistance provider for a particular state. To do so use the `PersistState.persistStateProvider` parameter: 
+  ```dart
+  final counter = RM.inject<int>(
+    () => 0,
+    persist:()=> PersistState(
+      key: 'counter1',
+      toJson: (state) => '$state',
+      fromJson: (json) => int.parse(json),
+      //For this state the default persistance provider is overridden.
+      persistStateProvider: MyAnOtherPersistanceProvider()
+    ),
+  );
+
 
 ## PersistOn:
 The default behavior is to store the state whenever it changes. In some situations, this may not be the optimal choice.
@@ -87,7 +108,7 @@ states_rebuilder gives you two other choices:
 ```dart
 final counter = RM.inject<int>(
   () => 0,
-  persist: PersistState(
+  persist:()=> PersistState(
     key: 'counter1',
     toJson: (state) => '$state',
     fromJson: (json) => int.parse(json),
@@ -101,7 +122,7 @@ final counter = RM.inject<int>(
 ```dart
 final counter = RM.inject<int>(
   () => 0,
-  persist: PersistState(
+  persist:()=> PersistState(
     key: 'counter1',
     toJson: (state) => '$state',
     fromJson: (json) => int.parse(json),
@@ -120,7 +141,7 @@ To avoid overloading the localStorage provider when the state changes frequently
 ```dart
 final counter = RM.inject<int>(
   () => 0,
-  persist: PersistState(
+  persist:()=> PersistState(
     key: 'counter1',
     toJson: (state) => '$state',
     fromJson: (json) => int.parse(json),
@@ -185,7 +206,7 @@ to inject:
 ```dart
 final counter = RM.inject<Counter>(
   () => Counter(0),
-  persist: PersistState(
+  persist:()=> PersistState(
     key: 'counter1',
     toJson: (s) => s.toJson(),
     fromJson: (json) => Counter.fromJson(json),
@@ -210,7 +231,7 @@ void main() async {
 final counterFuture = RM.injectFuture(
   () => Future.delayed(Duration(seconds: 1), () => 0),
   //Once the persist parameter is defined the state is persisted
-  persist: PersistState(
+  persist:()=> PersistState(
     key: 'counterFuture',
     fromJson: (json) => int.parse(json),
     toJson: (s) => '$s',
@@ -220,7 +241,7 @@ final counterFuture = RM.injectFuture(
 //We use var here to set counter for another options in test
 var counter = RM.inject(
   () => 0,
-  persist: PersistState(
+  persist:()=> PersistState(
     key: 'counter',
     fromJson: (json) => int.parse(json),
     toJson: (s) => '$s',
@@ -353,7 +374,7 @@ void main() async {
   testWidgets('persist state onDisposed ', (tester) async {
     counter = RM.inject(
       () => 0,
-      persist: PersistState(
+      persist:()=> PersistState(
         key: 'counter',
         fromJson: (json) => int.parse(json),
         toJson: (s) => '$s',
@@ -389,7 +410,7 @@ void main() async {
   testWidgets('persist and delete state manually ', (tester) async {
     counter = RM.inject(
       () => 0,
-      persist: PersistState(
+      persist:()=> PersistState(
         key: 'counter',
         fromJson: (json) => int.parse(json),
         toJson: (s) => '$s',
@@ -426,7 +447,7 @@ void main() async {
   testWidgets('throttle the persistance', (tester) async {
     counter = RM.inject(
       () => 0,
-      persist: PersistState(
+      persist:()=> PersistState(
         key: 'counter',
         fromJson: (json) => int.parse(json),
         toJson: (s) => '$s',
@@ -486,6 +507,7 @@ Here you find the full operational test ([link](https://github.com/GIfatahTH/sta
 16. [Localizations example](15-localizations)
 17. [Localizations with plurals example](16-localizations_with_plurals)
 18. [Persist the state in a localStorage](17-persisting_the_state)
-19. [Exceptions](17-exceptions)
-20. [Debugging](18-debug_printing)
-21. [Performance](19-performance)
+19. [Inherited inject (Widget-wise injection)](17-inherited_inject)
+20. [Exceptions](17-exceptions)
+21. [Debugging](18-debug_printing)
+22. [Performance](19-performance)

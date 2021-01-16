@@ -40,7 +40,7 @@ return ListView.builder(
       //invoke the inherited method on the global itemData
       return itemData.inherited(
           //How the state of an item is obtained from the list of items
-          state : ()=> items[index],
+          stateOverride : ()=> items[index],
           //The builder method. Notice we can use const here, which is a big performance gain
           builder: (BuildContext context)=>  const ItemWidget()
       )
@@ -52,7 +52,17 @@ To get the injected state, in a child widget of `ItemWidget`, we use :
 
 ```dart
 //calling the of method on the global itemData will get the right state using InheritedWidget
+//The Element owner of the BuildContext will not listen to the injected model
 final Injected<ItemData> itemState = itemData.of(context);
+
+//Or 
+//calling the of method on the global itemData will get the right state using InheritedWidget
+//The Element owner of the BuildContext will be add to listeners of the injected model.
+//When the itemState emits a notification, the Element will rebuild
+final ItemData itemState = itemData.call(context);
+//call can be removed
+final ItemData itemState = itemData(context);
+
 ```
 
 As you can see, the global `itemData` injected model, is used to inject the model in the widget tree using `inherited` method and at the same time is used to get the state using the `of` method.
@@ -647,13 +657,15 @@ To see more complete apps, link to:
 9. [Immutable state management](08-immutable_state_management)
 10. [Flavors and Development environments](09_flavor)
 11. [Undo / redo a state](10-undo_redo_state)
-12. [Side effects without BuildContext](11-side_effects_without_buildContext)13. [Timer example](12.timer)
+12. [Side effects without BuildContext](11-side_effects_without_buildContext)
+13. [Timer example](12.timer)
 14. [countdown timer example](13-count_down_timer)
 15. [Search app](14-search_app)
 16. [Localizations example](15-localizations)
 17. [Localizations with plurals example](16-localizations_with_plurals)
 18. [Persist the state in a localStorage](17-persisting_the_state)
 19. [Inherited inject (Widget-wise injection)](17-inherited_inject)
-20. [Exceptions](17-exceptions)
-21. [Debugging](18-debug_printing)
-22. [Performance](19-performance)
+20. [states_rebuilder as Provider](17-states_rebuilder_as_provider)
+21. [Exceptions](17-exceptions)
+22. [Debugging](18-debug_printing)
+23. [Performance](19-performance)

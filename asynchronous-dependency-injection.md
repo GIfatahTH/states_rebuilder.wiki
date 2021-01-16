@@ -1,75 +1,38 @@
-## Asynchronous Dependency Injection
+## Asynchronous Dependency injection
 
 
 
 With states_rebuilder as dependency injection you can :
-* Inject a primitive value or enum :
+* inject a primitive value or enum :
     ```dart
-    Inject<int>(()=> 10);
+    RM.inject<int>(()=> 10);
+    //or
+    10.inj();
     ```
-* Inject service classes :
+* inject service classes :
     ```dart
-    Inject<Foo>(()=> Foo());
+    RM.inject<Foo>(()=> Foo());
+    //Or
+    Foo().inj<Foo>();
     ```
-* Inject service classes via interface (loose dependence)
+* inject service classes via interface (loose dependence)
     ```dart
-    Inject<FooInterface>(()=> Foo());
+    RM.inject<FooInterface>(()=> Foo());
     ```
-* Inject devolvement dependent implementation
+* inject devolvement dependent implementation
     ```dart
-    Inject<FooInterface>.interface({
+    RM.injectFlavor<FooInterface>({
         'dev' :() => FooDev(),
         'prod' :() => FooProd(),
     });
     ```
-* Inject future and streams
+* inject future and streams
     ```dart
-    Inject<Foo>(()=> fooFuture()),
-    Inject<Foo>(()=> fooStream()),
+    RM.injectFuture<Foo>(()=> fooFuture()),
+    RM.injectStream<Foo>(()=> fooStream()),
     ```
-To consume any of the above injected model you can use :
-```dart
-IN.get<Foo>(); // to get the injected instance (equivalent to Injector.get<Foo>())
-RM.get<Foo>(); // to get the injected instance decorated with ReactiveModel  (equivalent to Injector.getAsReactive<Foo>())
-```
 
-The limitation is that we can not inject a future that depended on another future until we are sure that the firs future resolves.
-
-Normally to inject coupled futures we use this pattern:
-
-```dart
-Injector(
-    //Inject the first future
-    inject : [ Inject<FutureA>.future( ()=> futureA() ) ],
-    builder : (context){
-        //Make the app await for the futureA to resolve
-        return WhenRebuilderOr(
-            observe : ()=> RM.get<FutureA>(),
-            onWaiting : () => CircularProgressIndicator(),
-            builder :(context, futureARM) {
-                //Inject the second future after futureA is ready
-                return Injector(
-                    inject : [Inject(()=> futureB( futureARM.value ))],
-                    builder : (context){
-                        //await for the second future 
-                        return WhenRebuilderOr(
-                            observe : ()=> RM.get<FutureB>(),
-                            onWaiting : () => CircularProgressIndicator(),
-                            builder :(context, futureBRM) {
-                                //
-                                //Here we are ready to use the value of the futureA and futureB are ready
-                                
-                                final futureAValue = IN.get<FutureA>();
-                                final futureBValue = IN.get<FutureB>();
-                            }
-                    )
-            }
-        )
-    }
-)
-```
-
-Imagine you have three dependent future!!
+Now, Imagine you have three dependent future.
 
 In a real situation it is common to have three dependent futures :
 * A plugging (ex: SharedPreferences ).
@@ -78,39 +41,34 @@ In a real situation it is common to have three dependent futures :
 
 With asynchronous dependency injection, you can easily inject dependent asynchronous objects.
 
-Let's reproduce the above example with tree futures:
-
 ```dart
-Injector(
-    inject: [
-        //Inject the first future
-        Inject<FutureA>.future(() => futureA()),
-        //Inject the second future
-        Inject<FutureB>.future(
-          () async => futureB(await RM.get<FutureA>().stateAsync),
-        ),
-        Inject<FutureC>.future(
-          () async => futureC(await RM.get<FutureB>().stateAsync),
-        ),
-    ],
-    builder: (context) {
-        return WhenRebuilderOr(
-        observe: () => RM.get<FutureC>(),
-        onWaiting: () => CircularProgressIndicator(),
-        builder: (context, futureCRM) {
-            //
-            //here the three future are resolved and their values can be obtained
-            final futureAValue = IN.get<FutureA>();
-            final futureBValue = IN.get<FutureB>();
-            final futureCValue = IN.get<FutureC>();
-          },
-        );
+
+final futureA = RM.injectFuture<FutureA>(() => futureA());
+//futureB depends on future A
+final futureB = RM.injectFuture<FutureA>(() => futureA.stateAsync);
+//futureC depends on FutureB
+final futureC = RM.injectFuture<FutureA>(() => futureB.stateAsync);
+
+//In the widget tree
+//We listen to futureC only
+futureC.listen(
+  child: On.or(
+    //Will be displayed while the three futures are waiting
+    onWaiting: () => CircularProgressIndicator(),
+    or:(){
+      //
+      //here the three future are resolved and their values can be obtained
+      final futureAValue = IN.get<FutureA>();
+      final futureBValue = IN.get<FutureB>();
+      final futureCValue = IN.get<FutureC>();
     },
-),
+  }
+ )
+)
 ```
 Notes that the three future are available to be used in all the app not only the third future.
 
-In this version, I added the `stateAsync` getter which is the value of the ReactiveModel wrapped inside a Future.
+
 
 Example:
 * [Plugging-Repository-Service example](#Plugging-Repository-Service-example)
@@ -172,27 +130,21 @@ class SecretService {
   }
 }
 
-class App extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Injector(inject: [
-      Inject.future(() => Plugging().init()),
-      Inject.future(
+final plugging = RM.inject.future(() => Plugging().init());
+final repository =  RM.inject.future(
         () async {
           final plugging = await RM.get<Plugging>().stateAsync;
           await Future.delayed(Duration(seconds: 1));
           return Repository(plugging);
         },
-      ),
-      Inject.future(
+      );
+final secretService = RM.inject.future(
         () async => SecretService(
           await RM.get<Repository>().stateAsync,
         ),
-      ),
-    ], builder: (context) => HomePage(),
-    );
-  }
-}
+      );
+
+
 
 class HomePage extends StatelessWidget {
   @override
@@ -202,37 +154,34 @@ class HomePage extends StatelessWidget {
       body: Center(
         child: Column(
           children: [
-            WhenRebuilder<Plugging>(
-              onIdle : ()=> Container(),
-              observe: () => RM.get<Plugging>(),
-              onWaiting: () => CircularProgressIndicator(),
-              onError: (e) => Text('${e.message}'),
-              builder: (context, pluggingRM) {
-                return Text('${pluggingRM.value.message}');
-              },
+            plugging.listen(
+              child: On.all(
+                onIdle : ()=> Container(),
+                onWaiting: () => CircularProgressIndicator(),
+                onError: (e) => Text('${e.message}'),
+                onData: () {
+                  return Text('${plugging.state.message}');
+                },
+              )
             ),
-            WhenRebuilderOr<Repository>(
-              observe: () => RM.get<Repository>(),
-              onWaiting: () => CircularProgressIndicator(),
-              onError: (e) => Text('${e.message}'),
-              builder: (context, repositoryRM) {
-                return Text('${repositoryRM.value.message}');
-              },
+            repository.listen(
+              child: On.or(
+                onWaiting: () => CircularProgressIndicator(),
+                onError: (e) => Text('${e.message}'),
+                or: () {
+                  return Text('${repository.state.message}');
+                },
+              )
             ),
-            WhenRebuilderOr<String>(
-              observe: () => RM.get<SecretService>().future(
-                (SecretService state, Future<SecretService> stateAsync){
-                  stateAsync.then(
-                      (SecretService data) => data.fetchSecretNumber(),
-                  )
-                }
-              ),
-              onWaiting: () => CircularProgressIndicator(),
-              onError: (e) => Text('${e.message}'),
-              builder: (context, secretServiceRM) {
-                return Text('${secretServiceRM.value}');
-              },
-            )
+            secretService.listen(
+              child: On.or(
+                onWaiting: () => CircularProgressIndicator(),
+                onError: (e) => Text('${e.message}'),
+                or: () {
+                  return Text('${secretService.state.message}');
+                },
+              )
+            ),
           ],
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -243,23 +192,13 @@ class HomePage extends StatelessWidget {
 }
 ```
 
-> For asynchronous global function injection head to [link](08-00-functional_injection)
+> For more information see [link](08-00-functional_injection)
 
 
 ## Flavor environment example
 
 ```dart
-void main() {
-  Injector.env = 'prod';
-  runApp(MyApp());
-}
-
-class MyApp extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Injector(
-      inject: [
-        Inject.interface({
+final config = RM.injectFlavor({
           'prod': () => Future.delayed(
                 Duration(seconds: 2),
                 () => 'Production',
@@ -269,30 +208,26 @@ class MyApp extends StatelessWidget {
                 () => 'Development',
               ),
         }),
-      ],
-      builder: (_) {
-        return MaterialApp(
-          home: HomePage(),
-        );
-      },
-    );
-  }
+
+void main() {
+  //Choose the working environment
+  RM.env = 'prod';
+  runApp(MyApp());
 }
+
+
 
 class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(),
-      body: WhenRebuilderOr(
-        observe: () => RM.get<String>()
-          ..setState(
-            (s) => 'You are in the $s environment',
-            shouldAwait: true,
-          ),
-        onWaiting: () => Center(child: CircularProgressIndicator()),
-        builder: (_, rm) => Center(child: Text('${IN.get<String>()}')),
-      ),
+      body: config.listen(
+        child: On.or(
+          onWaiting: () => Center(child: CircularProgressIndicator()),
+          or: () => Center(child: Text('${config.state)}')),
+        )
+      )
     );
   }
 }

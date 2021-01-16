@@ -32,47 +32,56 @@ class ProductState {
 * Injecting the ProductState
 
 ```dart
-Injector(
-  inject: [Inject(()=>ProductState)],
-  builder : (context){
-    return MyHomePage();
-  }
-)
+final productState = RM.inject(()=> ProductState())
 ```
 
 > For immutable state management with global function injection head to [link](08-immutable_state_management)
 
 
 * Fetching the product list,
-- for global ReactiveModel use: 
+
 
 ```dart
-WhenRebuilderOr<ProductStore>(
-  observe : ()=> RM.get<ProductStore>()..setState((s) => s.fetchProducts()),
+productState.futureBuilder<ProductState>(
+  future : (state, stateAsync)=> state.fetchProducts(),
   onWaiting : ()=> CircularProgressIndicator(),
-  builder: (context, productStoreRM) {
-    //As this widget is subscribed to a global ReactiveModel,
+  onError: (err)=> Text('Error'),
+  onData: (productState) {
+    //As this widget is subscribed using futureBuilder,
     //whenever setState is called from any part of the widget tree this widget will rebuild.
     //...
   }
 )
-//or 
-WhenRebuilderOr<ProductStore>(
-  observe : ()=> RM.get<ProductState>(),
-  initState : (context,productStateRM) => productStateRM.setState((s)=>s.fetchProducts())
+
+If we want to display a `SnackBar` if `fetchProducts` fails: 
+```dart
+productState.futureBuilder<ProductState>(
+  future : (state, stateAsync)=> state.fetchProducts(),
+  onSetState: On.error((err){
+    //Show SnackBar
+  })
   onWaiting : ()=> CircularProgressIndicator(),
-  builder: (context, productStoreRM) {
+  onError: (err)=> Text('Error'),
+productState    //As this widget is subscribed using futureBuilder,
+    //whenever setState is called from any part of the widget tree this widget will rebuild.
     //...
   }
 )
 ```
 * displaying adding a product to the list:
 ```dart
-StateBuilder<ProductStore>(
-  observe : ()=> RM.get<ProductState>(),
-  builder : (context , productStoreRM){
-    //display a list of products
-  }
+productState.listen(
+  child: On(
+    (){
+      //display a list of products
+    }
+  )
+)
+//Or
+productState.rebuilder(
+    (){
+      //display a list of products
+    }
 )
 ```
 
@@ -80,15 +89,14 @@ StateBuilder<ProductStore>(
 RaiseButton(
   child: Text('add Product'),
   onPressed: (){
-    RM.get<ProductStore>().setState((s)=>s.addProduct(product),
-    onError: (context, error){
+    productState.setState((s)=>s.addProduct(product),
+    onSetState: On.error((err){
       //when add product fails, the product is removed and 
       //the UI is updated to display the old list
       //and this enError is executed
-    }
+     }
+    )
   }
 )
 ```
 See in the example folder to see a working case for states_rebuilder with immutable state.
-
-For more details on the immutable state management [see here](changelog/v-1.15.0.md)

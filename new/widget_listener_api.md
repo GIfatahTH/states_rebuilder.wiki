@@ -42,7 +42,7 @@ Widget listen({
 ```
 
 ### child
-The child the the part that will render in the widget tree. It is of type `On<Widget>`. On class has many named constructor that allows fro better control on when to rebuild the widget.
+The child u the part that will render in the widget tree. It is of type `On<Widget>`. On class has many named constructor that allows fro better control on when to rebuild the widget.
 ```dart
 final model = RM.inject(()=> Model());
 
@@ -106,7 +106,7 @@ Callback to be invoked once the widget is removed from the widget tree.
 ### shouldRebuild
 Callback that returns a bool value to control the widget rebuild.
 ### watch
-Callback that returns an object and only if its value change that the rebuild is proceeded.
+Callback that returns an object and only if its value changes that the rebuild proceeds.
 
 ## listen (Extension of list of Injected state)
 ```dart
@@ -139,13 +139,13 @@ You can listen to a list of Injected state and expose a combined state of them.
 ```
 ### The combined status (OnCombined)
 
-Notice that the state status callbacks are of type `OnCombined` and not `On`. This is to highlight that the state status callback is called depending ont the combined state states of all the injected models. 
+Notice that the state status callbacks are of type `OnCombined` and not `On`. This is to highlight that the state status callback is called depending on the combined state states of all the injected models. 
 
 This is the logic of state status combination:
 * **isWaiting has the first priority**: If any of the injected models is in the waiting status, the combined status will be waiting.
-* **hasError has the second priority**: If none of the injected state is in the waiting status and if any of the injected state has error, the combined status will be hasError.
-* **isIdle has the third priority**: If none of the injected state is in the waiting status nor it the error status, and if any of the injected state is idle, the combined status will be isIdle.
-* **hasData has the last priority**: If all injected states have data than the combined state status will have onData status.
+* **hasError has the second priority**: If none of the injected states is in the waiting status and if any of the injected states has an error, the combined status will be hasError.
+* **isIdle has the third priority**: If none of the injected states is in the waiting status nor the error status, and if any of the injected states are idle, the combined status will be isIdle.
+* **hasData has the last priority**: If all injected states have data then the combined state status will have onData status.
 
 ### The exposed state
 `OnCombined((state){})`, `OnCombined.data((state){})`, `onData: (state){}` and `or: (state){}` constructors exposes a combined state of the list of injected state.
@@ -217,7 +217,7 @@ Widget futureBuilder<F>({
 ```
 `futureBuilder` listens to a future from the injected state and exposes callbacks to handle waiting, error, data state status.
 
-It is important to notice that it listens to a future form the injected state and not to the injected state. Let's see the difference with this example:
+It is important to notice that it listens to a future from the injected state and not to the injected state. Let's see the difference with this example:
 
 ```dart
 final model = RM.injectFuture(()async=> ...);
@@ -242,11 +242,11 @@ model.listen(
     )
 )
 ```
-Both way of listening using `futureBuilder` (first widget) or `listen` (second widget) give the same result (Displaying a waiting widget the a data or error widget).
+Both ways of listening using `futureBuilder` (first widget) or `listen` (second widget) give the same result (Displaying a waiting widget the data or error widget).
 
-The difference is when the state of model is mutated the second widget will rebuild but the first widget (`futureBuilder`) will not rebuild.
+The difference is when the state of the model is mutated the second widget will rebuild but the first widget (`futureBuilder`) will not rebuild.
 
-For example, if we call refresh method:
+For example, if we call the `refresh` method:
 ```dart
 model.refresh();
 
@@ -255,27 +255,27 @@ model.refresh();
 //But the second widget (listen) will display a waiting widget 
 //then a data or error widget
 ```
-In `futureBuilder`, onWaiting an onError are required but can be null. If any of the is set to null, the onData will be called instead.
+In `futureBuilder`, onWaiting an `onError` are required but can be null. If any of the is set to null, the `onData` will be called instead.
 ```dart
 model.futureBuilder(
     onWaiting: ()=> ..,
     onError: null// Here on error is null
     onData: (data)=>...
 )
-// when the future ends will error, the onData will be invoked
+// when the future ends will error, the `onData` will be invoked
 ```
 ### future
 The future parameter is optional. 
 - If the future is not given and the state is injected using `RM.injectFuture`, that the future will be the injected future.
-- If the future is not given and the state is not injected using `RM.injectFuture` it will throw a `ArgumentError`
+- If the future is not given and the state is not injected using `RM.injectFuture` it will throw an `ArgumentError`
 ### onWaiting
-The callback to be invoked if the future is waiting. If set to null, the onData will be called instead.
+The callback to be invoked if the future is waiting. If set to null, the `onData` will be called instead.
 ### onError
-The callback to be invoked if the future ends with error. If set to null, the onData will be called instead.
+The callback to be invoked if the future ends with an error. If set to null, the `onData` will be called instead.
 ### onData
 The callback to be invoked if the future ends with data.
 ### dispose
-The callback to be involved when the widget is removed form the widget tree.
+The callback to be involved when the widget is removed from the widget tree.
 ### onSetState
 Used for side effects. It takes an `On` object.
 
@@ -362,7 +362,6 @@ Widget whenRebuilderOr({
     bool Function()? shouldRebuild,
     Key? key,
   }) 
-
 ```
 Listen to the injected Model and rebuild when it emits a notification.
 

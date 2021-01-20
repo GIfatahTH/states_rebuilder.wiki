@@ -1,0 +1,170 @@
+With `states_rebuilder`, you can perform side effects that require a `BuildContext` without being forced to be in the widget tree.
+
+In order for states_rebuilder to navigate and display dialogs without a `BuildContext`, we need to set the` navigatorKey` of the` MaterialApp` widget and assign it to` RM.navigate.navigatorKey`.
+
+```dart
+MaterialApp(
+  //set the navigator key
+  navigatorKey: RM.navigate.navigatorKey,
+..
+)
+```
+
+## Navigation
+ 
+states_rebuilder follows the naming convention as in Flutter SDK, with one minor change:
+* In Flutter `push` becomes `to` in states_rebuilder.
+* In Flutter `pop` becomes `back` in states_rebuilder.
+
+1- push a route:
+```dart
+ RM.navigate.to(NextPage()); //Flutter: push
+```
+2- push a named route:
+```dart
+ RM.navigate.toName('route-name'); //Flutter: pushNamed
+```
+3- push a route and replace the current one:
+```dart
+ RM.navigate.toReplacement(NextPage()); //Flutter: pushReplacement
+```
+4- push a route and replace the current one:
+```dart
+ RM.navigate.toReplacementNamed('route-name'); //Flutter: pushReplacementNamed
+```
+5- push a route and remove util the route of the given name:
+```dart
+ RM.navigate.toAndRemoveUntil(NextPage(), 'previous-route-name'); //Flutter: pushAndRemoveUntil
+ //
+ // if 'route-name' is omitted, all previous routes are removed
+ RM.navigate.toAndRemoveUntil(NextPage());  //The route stack contains only NextPage.
+```
+6- push named route and remove util the route of the given name:
+```dart
+ RM.navigate.toNamedAndRemoveUntil('route-name', 'previous-route-name'); //Flutter: pushNamedAndRemoveUntil
+ //
+ // if 'route-name' is omitted, all previous routes are removed
+ RM.navigate.toNamedAndRemoveUntil(NextPage());//The route stack contains only NextPage.
+```
+7- pop a route:
+```dart
+ RM.navigate.back();//Flutter: pop
+```
+
+8- pop all routes until we reach a previous route name:
+```dart
+ RM.navigate.backUntil(''previous-route-name''); //Flutter: popUntil
+```
+9- pop the current route and push to a named route:
+```dart
+ RM.navigate.backAndToNamed(''previous-route-name''); //Flutter: popAndPushNamed
+```
+10- For any other navigation option, you can use the navigatorState exposed by states_rebuilder:
+example:
+```dart
+ RM.navigate.navigatorState.pushNamedAndRemoveUntil<T>(
+      'newRouteName',
+      (route) => false,
+    )
+```
+## Dialogs and Sheets
+Dialogs when displayed are pushed into the route stack. It is for this reason, in states_rebuilder, dialogs are treated as navigation:
+
+In Flutter to show a dialog:
+```dart
+showDialog<T>(
+    context: navigatorState.context,
+    builder: (_) => Dialog(),
+);
+```
+In states_rebuilder to show a dialog:
+
+```dart
+RM.navigate.toDialog(Dialog());
+```
+For sure, states_rebuilder is less boilerplate, but it is also more intuitive.
+In states_rebuilder we make it clear that we are navigating to the dialog, so to close a dialog, we just pop it from the route stack.
+
+So states_rebuilder follows the naming convention as in Flutter SDK, with the change from `show` in Flutter to` to` in states_rebuilder.
+
+1- Show a material dialog:
+```dart
+ RM.navigate.toDialog(DialogWidget());//Flutter: showDialog
+```
+
+2- Show a cupertino dialog:
+```dart
+ RM.navigate.toCupertinoDialog(CupertinoDialogWidget());//Flutter: showCupertinoDialog
+```
+
+3- Show a cupertino dialog:
+```dart
+ RM.navigate.toBottomSheet(BottomSheetWidget());//Flutter: showModalBottomSheet
+```
+
+4- Show a cupertino dialog:
+```dart
+ RM.navigate.toCupertinoModalPopup(CupertinoModalPopupWidget());//Flutter: showCupertinoModalPopup
+```
+5- For all other dialogs, menus, bottom sheets, not mentioned here, you can use is as defined by flutter using `RM.context`:
+example:
+```dart
+ showSearch(
+     context: RM.context, 
+     delegate: MyDelegate(),
+ )
+```
+
+## Show bottom sheets, snackBars and drawers that depend on the scaffolding
+
+Some side effects require a BuildContext of a scaffold child widget.
+
+In state_states_rebuilder to be able to display them outside the widget tree without explicitly specifying the BuildContext, we need to tell states_rebuild which BuildContext to use first.
+
+This can be done either:
+
+```dart
+     onPressed: (){
+      RM.scaffold.context= context;
+      RM.scaffold.showBottomSheet(...);
+     }
+```
+Or 
+
+```dart
+    onPressed: (){
+    modelRM.setState(
+      (s)=> doSomeThing(),
+      context: context,
+      onData: (_,__){
+        RM.scaffold.showBottomSheet(...);
+      )
+    }
+  }
+```
+
+If you have one of the states_rebuilder widgets that is a child of the `Scaffold`, you no longer need to specify a `BuildContext`. The `BuildContext` of this widget will be used.
+
+Since `SnackBars`, for example, depend on `ScaffoldState` and aren't pushed to the route stack, we don't treat them as navigation like we did with dialogs.
+
+To distinguish them from Dialogs and to emphasize that they need a Scaffold-related `BuildContext`, we use `RM.scaffold` instead of `RM.navigate`.
+
+1- Show a persistent bottom sheet:
+```dart
+ RM.scaffold.showBottomSheet(BottomSheetWidget());//Flutter: Scaffold.of(context).showBottomSheet
+```
+2- Show a snackBar:
+```dart
+ RM.scaffold.showSnackBar(SnackBarWidget());//Flutter: Scaffold.of(context).showSnackBar
+```
+3- Open a drawer:
+```dart
+ RM.scaffold.openDrawer();//Flutter: Scaffold.of(context).openDrawer
+```
+
+4- Open a end drawer:
+```dart
+ RM.scaffold.openEndDrawer();//Flutter: Scaffold.of(context).openEndDrawer
+```
+5- For anything, not mentioned here, you can use the scaffoldState exposed by states_rebuilder.
+

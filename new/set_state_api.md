@@ -1,3 +1,4 @@
+
 To mutate the state of an injected state, we can:
 * For immutable state:
 ```dart
@@ -16,7 +17,7 @@ model.setState(
 );
 ```
 
-After state is mutated, state listeners are notified to rebuild.
+After the state is mutated, state listeners are notified to rebuild.
 
 setState is also used for more options for state mutation. This is the setState API:
 
@@ -49,11 +50,11 @@ Future<T?> setState(
 
 
 ## state mutation callback (fn)
-The positional parameter is a callback that will be invoked to mutate the state. It expose the current state. It can have ant type of return  including Future and Stream.
+The positional parameter is a callback that will be invoked to mutate the state. It exposes the current state. It can have ant type of return including Future and Stream.
 
 While calling the mutation callback, states_rebuilder checks the return type:
-* If it is an sync object, the state is mutated and notification is emitted with `onData` status flag.
-* If the return type is Future, a notification is emitted with `isWaiting` status flag, and the state awaits for the result of the Future and once data is obtained, a notification is emitted with `onData` status flag.
+* If it is a sync object, the state is mutated and notification is emitted with `onData` status flag.
+* If the return type is Future, a notification is emitted with `isWaiting` status flag, and the state waits for the result of the Future and once data is obtained, a notification is emitted with `onData` status flag.
 * If the return is Stream, a notification is emitted with `isWaiting` status flag, and the state subscribe to the stream, and emits a notification with `onData` status flag each time a data is emitted.
 * If an error is caught, a notification is emitted with `hasError` status flag and the `error` object.
 
@@ -71,7 +72,7 @@ final model = RM.inject(
 ```
 The `onSetState` defined like this is considered as the default one. And when `setState` is called without defining its `onSetState` parameter, the latter `onSetState` will be invoked.
 
-In some scenarios, one might want to defined a different side effects for a particular call of `setState`.
+In some scenarios, one might want to define different side effects for a particular call of `setState`.
 
 The `onSetState` defined in `setState` method, will override the default `onSetState` defined in `RM.injected`.
 
@@ -135,13 +136,12 @@ Whether to catch the error or not. It is set automatically to true if there is a
 The time in milliseconds that should be passed without and other call of setState to execute the mutation callback.
 
 ## throttleDelay:
-The time in milliseconds with in only one call of the mutation callback is allowed.
+The time in milliseconds within only one call of the mutation callback is allowed.
 
 ## shouldAwait
 If set to true and if the state is waiting for an async task, the mutation callback is only after the async task ends with data.
 ## skipWaiting
 If set to true, the `isWaiting` and `onWaiting` state status are ignored.
 
-## context:
-
-used to defined the BuildContext to be used in side effects executed after this call of setState.
+## context
+Used to define the BuildContext to be used for side effects executed after this call of setState. In most cases you do not need to define it because BuildContext is available using `RM.context`.

@@ -30,7 +30,7 @@ print(counter.state); // will print 0
 ```
 ## Refresh a Future or stream injected state
 
-If the state is injected using `RM.injectFuture` or `RM.injectStream`,and when calling the `refresh` method, any pending async task or stream subscription is cancel and a new async task is fired.
+If the state is injected using `RM.injectFuture` or `RM.injectStream`, and when calling the `refresh` method, any pending async task or stream subscription is canceled and a new async task is fired.
 
 example of Future:
 
@@ -123,10 +123,10 @@ final future = RM.injectFuture(
     );
 );
 ```
-On state initialization, the state is first obtained from the local storage. If the stored data is not null, the fetchSomeThing is not fired and the state holds the stored data.
+On state initialization, the state is first obtained from the local storage. If the stored data is not null, the `fetchSomeThing` is not fired and the state holds the stored data.
 
-To force the state to get data from the fetchSomeThing, we just call refresh method.
+To force the state to get data from the `fetchSomeThing`, we just call the `refresh` method.
 ```dart
 future.refresh();
 ```
-Here fetchSomeThing is invoked and if it ends with data, the data will be stored in the local storage and the state will hold the new data.
+Here `fetchSomeThing` is invoked and if it ends with data, the data will be stored in the local storage and the state will hold the new data.

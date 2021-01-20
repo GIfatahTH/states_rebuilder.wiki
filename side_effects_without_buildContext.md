@@ -1,5 +1,7 @@
 # Side effects without BuildContext
 
+With `states_rebuilder`, you can perform side effects that require a `BuildContext` without being forced to be in the widget tree.
+
 In order for states_rebuilder to navigate and display dialogs without a `BuildContext`, we need to set the` navigatorKey` of the` MaterialApp` widget and assign it to` RM.navigate.navigatorKey`.
 
 ```dart
@@ -122,11 +124,11 @@ Some side effects require a BuildContext of a scaffold child widget.
 In state_states_rebuilder to be able to display them outside the widget tree without explicitly specifying the BuildContext, we need to tell states_rebuild which BuildContext to use first.
 
 This can be done either:
-  
+
 ```dart
      onPressed: (){
-      RM.scaffoldShow.context= context;
-      RM.scaffoldShow.bottomSheet(...);
+      RM.scaffold.context= context;
+      RM.scaffold.showBottomSheet(...);
      }
 ```
 Or 
@@ -137,7 +139,7 @@ Or
       (s)=> doSomeThing(),
       context: context,
       onData: (_,__){
-        RM.scaffoldShow.bottomSheet(...);
+        RM.scaffold.showBottomSheet(...);
       )
     }
   }
@@ -147,24 +149,23 @@ If you have one of the states_rebuilder widgets that is a child of the `Scaffold
 
 Since `SnackBars`, for example, depend on `ScaffoldState` and aren't pushed to the route stack, we don't treat them as navigation like we did with dialogs.
 
-To distinguish them from Dialogs and to emphasize that they need a Scaffold-related `BuildContext`, we use `RM.scaffoldShow` instead of `RM.navigate`.
+To distinguish them from Dialogs and to emphasize that they need a Scaffold-related `BuildContext`, we use `RM.scaffold` instead of `RM.navigate`.
 
 1- Show a persistent bottom sheet:
 ```dart
- RM.scaffoldShow.bottomSheet(BottomSheetWidget());//Flutter: Scaffold.of(context).showBottomSheet
+ RM.scaffold.showBottomSheet(BottomSheetWidget());//Flutter: Scaffold.of(context).showBottomSheet
 ```
 2- Show a snackBar:
 ```dart
- RM.scaffoldShow.snackBar(SnackBarWidget());//Flutter: Scaffold.of(context).showSnackBar
+ RM.scaffold.showSnackBar(SnackBarWidget());//Flutter: Scaffold.of(context).showSnackBar
 ```
 3- Open a drawer:
 ```dart
- RM.scaffoldShow.openDrawer();//Flutter: Scaffold.of(context).openDrawer
+ RM.scaffold.openDrawer();//Flutter: Scaffold.of(context).openDrawer
 ```
 
 4- Open a end drawer:
 ```dart
- RM.scaffoldShow.openEndDrawer();//Flutter: Scaffold.of(context).openEndDrawer
+ RM.scaffold.openEndDrawer();//Flutter: Scaffold.of(context).openEndDrawer
 ```
-5- For any thing, not mentioned here, you can use the scaffoldState exposed by states_rebuilder.
-
+5- For anything, not mentioned here, you can use the scaffoldState exposed by states_rebuilder.

@@ -1,6 +1,6 @@
 ## States_rebuilder as Provider.
 
-You can use states_rebuilder similar to the Provider package as it relies on `InheritedWidget` to rebuild listeners. This can be done without the limitation of provider as in defining tow provider with the same type.
+You can use states_rebuilder similar to the Provider package as it relies on `InheritedWidget` to rebuild listeners. This can be done without the limitation of provider as in defining two provider with the same type.
 
 Let's define three injected model with the same type
 

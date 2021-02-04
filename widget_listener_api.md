@@ -1,16 +1,16 @@
 
-
-- [listen](#listen)
-    - [child](#child)
+# Table of Contents <!-- omit in toc --> 
+- [listenTo](#listenTo)
     - [onSetState](#onSetState)
     - [onAfterBuild](#onAfterBuild)
     - [initState](#initState)
     - [dispose](#dispose)
     - [shouldRebuild](#shouldRebuild)
     - [watch](#watch)
-- [listen (Extension of list of Injected state)](#listen-(Extension-of-list-of-Injected-state))
+- [listenTo (Extension of list of Injected state)](#listenTo-(Extension-of-list-of-Injected-state))
     - [The combined status (OnCombined)](#The-combined-status-(OnCombined))
     - [The exposed state](#The-exposed-state)
+- [Child](#child) 
 - [futureBuilder](#futureBuilder)
     - [future](#future)
     - [onWaiting](#onWaiting)
@@ -24,11 +24,12 @@
 - [whenRebuilderOr](#whenRebuilderOr)
 
 
-## listen
+## listenTo
 
 ```dart
-Widget listen({
-    required On<Widget> child, 
+//Extension on `On` object
+Widget On<Widget>((){ }).listenTo<T>(
+    Injected<T> inject, {
     On<void>? onSetState, 
     On<void>? onAfterBuild, 
     void Function()? initState, 
@@ -41,61 +42,56 @@ Widget listen({
 )
 ```
 
-### child
-The child u the part that will render in the widget tree. It is of type `On<Widget>`. On class has many named constructor that allows fro better control on when to rebuild the widget.
+### On((){ })
+It is the part that will render in the widget tree. `On` class has many named constructor that allows fro better control on when to rebuild the widget.
 ```dart
 final model = RM.inject(()=> Model());
 
 // in the widget tree.
 
 //On() constructor: the widget is rebuild for each notification regardless the its state status
-model.listen(
-    child: On(()=> MyWidget());
-)
+On(()=> MyWidget()).listenTo(model);
+
 
 //On.data() constructor: the widget is rebuild only if notification has `hasData` state status
-model.listen(
-    child: On.data(()=> MyWidget());
-)
+On.data(()=> MyWidget()).listenTo(model);
+
 
 //On.waiting() constructor: the widget is rebuild only if notification has `isWaiting` or `hasData` state status
-model.listen(
-    child: On.data(()=> MyWidget());
-)
+On.waiting(()=> MyWidget()).listenTo(model);
 
 //On.error() constructor: the widget is rebuild only if notification has `hasError` or `hasData` state status
-model.listen(
-    child: On.error(()=> MyWidget());
-)
+On.error(()=> MyWidget()).listenTo(model);
+
 
 //On.all() constructor: for each state status there is a corresponding widget to render
-model.listen(
-    child: On.all(
-        onIdle: ()=> Text('Idle'),
-        onWaiting: ()=> Text('Waiting..'),
-        onError: (error) => Text('Error'),
-        onData: ()=> MyWidget(),
-    );
-)
+On.all(
+    onIdle: ()=> Text('Idle'),
+    onWaiting: ()=> Text('Waiting..'),
+    onError: (error) => Text('Error'),
+    onData: ()=> MyWidget(),
+).listenTo(model);
 
 //On.or() constructor: similar to On.all but state status callbacks 
 // are optional with one required default one
-model.listen(
-    child: On.or(
-        onWaiting: ()=> Text('Waiting..'),
-        or: => MyWidget(),
-    );
-)
+On.or(
+    onWaiting: ()=> Text('Waiting..'),
+    or: => MyWidget(),
+).listenTo(model);
+
 ```
 ### onSetState
 Use for side effects to be called after notification and just before widget rebuild. It take an `On` object.
 ```dart
-model.listen(
-    onSetState: On.error(
-        (err)=> //show snack bare or navigate to an other page
-    )
-    child: On(()=> MyWidget());
-)
+On(
+ ()=> MyWidget()
+).listenTo(
+   model,
+   onSetState: On.error(
+       (err)=> //show snack bare or navigate to an other page
+   )
+);
+
 ```
 ### onAfterBuild
 Similar to OnSetState but invoked after widget rebuild.
@@ -108,10 +104,9 @@ Callback that returns a bool value to control the widget rebuild.
 ### watch
 Callback that returns an object and only if its value changes that the rebuild proceeds.
 
-## listen (Extension of list of Injected state)
+## listenTo (Extension of list of Injected state)
 ```dart
-Widget listen<T>({
-    required OnCombined<T, Widget> child, 
+Widget OnCombined<T, Widget>((T){}).listenTo<T>({
     OnCombined<T, void>? onSetState, 
     OnCombined<T, void>? onAfterBuild, 
     void Function()? initState, 
@@ -125,17 +120,17 @@ Widget listen<T>({
 ```
 You can listen to a list of Injected state and expose a combined state of them.
 ```dart
-[model1, model2, model3].listen(
-    onSetState: On.error(//If any has error
+OnCombined.all(
+    onWaiting: ()=> Text('Waiting..'),//if any is waiting
+    onError: (error) => Text('Error'),//if any has error
+    onIdle: ()=> Text('Idle'),//if any is idle
+    onData: ()=> MyWidget(),// if all have data
+).listenTo(
+  [model1, model2, model3],
+   onSetState: On.error(//If any has error
         (err)=> //show snack bare or navigate to an other page
     ),
-    child: On.all(
-            onWaiting: ()=> Text('Waiting..'),//if any is waiting
-            onError: (error) => Text('Error'),//if any has error
-            onIdle: ()=> Text('Idle'),//if any is idle
-            onData: ()=> MyWidget(),// if all have data
-        ),
-)
+),
 ```
 ### The combined status (OnCombined)
 
@@ -154,7 +149,30 @@ This is the logic of state status combination:
 final Injected<String> stringInj = ''.inj();
 final Injected<int> intInj = 0.inj();
 final Injected<bool> boolInj = false.inj();
-[stringInj, intInj, boolInj].listen<T>(
+OnCombined.data(
+    (state){
+    //1- First case: (T is dynamic or Object)
+    //See in the onSetState parameter above
+
+    //2- Second case: (T is defined)
+
+    //If T is defined thant the exposed state will be the first state 
+    //of type T in the list of injected states
+
+    //Example: if T is String
+
+    //if stringInj changes and emits a notification:
+        print(state is String) // will print true
+
+        //ex: if intInj changes and emits a notification:
+        print(state is String) // will print true
+
+    //ex: if boolInj changes and emits a notification:
+        print(state is String) // will print true
+
+    }
+).listenTo(
+    [stringInj, intInj, boolInj],
     onSetState: OnCombined(
         (state){
           //1- First case: (T is dynamic or Object)
@@ -177,31 +195,26 @@ final Injected<bool> boolInj = false.inj();
 
         }
     ),
-    child: OnCombined.data(
-        (state){
-        //1- First case: (T is dynamic or Object)
-        //See in the onSetState parameter above
-
-        //2- Second case: (T is defined)
-
-        //If T is defined thant the exposed state will be the first state 
-        //of type T in the list of injected states
-
-        //Example: if T is String
-
-        //if stringInj changes and emits a notification:
-         print(state is String) // will print true
-
-         //ex: if intInj changes and emits a notification:
-         print(state is String) // will print true
-
-        //ex: if boolInj changes and emits a notification:
-         print(state is String) // will print true
-
-        }
-    ),
+  ),
 )
 ```
+## Child
+Child widget is used in combination of other listener widgets to control the part of sub widget tree to rebuild.
+
+```dart
+Child(
+  (child) => On(
+      () => Colum(
+          children: [
+              Text('model.state'), // This part will rebuild
+              child, //This part will not rebuild
+          ],
+      ),
+  ).listenTo(model),
+  child: WidgetNotToRebuild(),
+);
+```
+
 ## futureBuilder
 ```dart
 Widget futureBuilder<F>({
@@ -232,17 +245,15 @@ model.futureBuilder(
 )
 
 //2- Second widget
-//Listen using listen
+//Listen using listenTo
 //Listen to the state
-model.listen(
-    child: On.all(
-        onWaiting: ()=> ..,
-        onError: (error)=> ..
-        onData: (data)=>...
-    )
-)
+On.all(
+    onWaiting: ()=> ..,
+    onError: (error)=> ..
+    onData: (data)=>...
+).listenTo(model)
 ```
-Both ways of listening using `futureBuilder` (first widget) or `listen` (second widget) give the same result (Displaying a waiting widget the data or error widget).
+Both ways of listening using `futureBuilder` (first widget) or `listenTo` (second widget) give the same result (Displaying a waiting widget the data or error widget).
 
 The difference is when the state of the model is mutated the second widget will rebuild but the first widget (`futureBuilder`) will not rebuild.
 
@@ -310,13 +321,15 @@ Listen to the injected Model and ***rebuild only when the model emits a notifica
 
 Exactly equivalent to :
 ```dart
-   listen(
-        initState: initState != null ? () => initState() : null,
-        dispose: dispose != null ? () => dispose() : null,
-        shouldRebuild: shouldRebuild != null ? (_) => shouldRebuild() : null,
-        watch: watch,
-        child: On.data(() => builder()),
-  );
+On.data(
+    () => builder()
+).listenTo(
+    model,
+    initState: initState != null ? () => initState() : null,
+    dispose: dispose != null ? () => dispose() : null,
+    shouldRebuild: shouldRebuild != null ? (_) => shouldRebuild() : null,
+    watch: watch,
+);
 ```
 ## whenRebuilder
 ```dart
@@ -336,16 +349,16 @@ Listen to the injected Model and rebuild when it emits a notification.
 
 Exactly equivalent to :
 ```dart
-listen(
- initState: initState != null ? () => initState() : null,
- dispose: dispose != null ? () => dispose() : null,
- shouldRebuild: shouldRebuild != null ? (_) => shouldRebuild() : null,
- child: On.all(
+On.all(
    onIdle: onIdle,
    onWaiting: onWaiting,
    onError: onError,
    onData: onData,
- ),
+).listenTo(
+    model,
+    initState: initState != null ? () => initState() : null,
+    dispose: dispose != null ? () => dispose() : null,
+    shouldRebuild: shouldRebuild != null ? (_) => shouldRebuild() : null,
 );
 ```
 ## whenRebuilderOr
@@ -367,17 +380,17 @@ Listen to the injected Model and rebuild when it emits a notification.
 
 Exactly equivalent to :
 ```dart
-listen(
-  initState: initState != null ? () => initState() : null,
-  dispose: dispose != null ? () => dispose() : null,
-  shouldRebuild: shouldRebuild != null ? (_) => shouldRebuild() : null,
-  watch: watch,
-  child: On.or(
+On.or(
     onIdle: onIdle,
     onWaiting: onWaiting,
     onError: onError,
     onData: onData,
     or: builder,
-  ),
+).listenTo(
+    model,
+    initState: initState != null ? () => initState() : null,
+    dispose: dispose != null ? () => dispose() : null,
+    shouldRebuild: shouldRebuild != null ? (_) => shouldRebuild() : null,
+    watch: watch,
 );
 ```

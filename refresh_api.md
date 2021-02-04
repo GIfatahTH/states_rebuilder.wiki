@@ -94,16 +94,14 @@ class App extends StatelessWidget {
         onError: (err) => Text('error : $err'),
         onData: (_) {
           //Update listView after onRefresh call
-          return products.listen(
-            child: On.data(
+          return On.data(
               () => ListView.builder(
                 itemCount: products.state.length,
                 itemBuilder: (context, index) {
                   return Text(products.state[index]);
                 },
               ),
-            ),
-          );
+            ).listenTo(products);
         },
       ),
     );

@@ -1,4 +1,16 @@
 
+# Table of Contents <!-- omit in toc --> 
+- [**state mutation callback (fn)**](#state-mutation-callback-(fn)) 
+- [**onSetState**](#onSetState) 
+- [**onRebuildState**](#onRebuildState) 
+- [**onData and onError**](#onData-and-onError) 
+- [**catchError**](#catchError) 
+- [**debounceDelay**](#debounceDelay) 
+- [**throttleDelay**](#throttleDelay) 
+- [**shouldAwait**](#shouldAwait) 
+- [**skipWaiting**](#skipWaiting) 
+- [**context**](#context)
+
 To mutate the state of an injected state, we can:
 * For immutable state:
 ```dart
@@ -37,16 +49,7 @@ Future<T?> setState(
   }
 )
 ```
-- [**state mutation callback (fn)**](#state-mutation-callback-(fn)) 
-- [**onSetState**](#onSetState) 
-- [**onRebuildState**](#onRebuildState) 
-- [**onData and onError**](#onData-and-onError) 
-- [**catchError**](#catchError) 
-- [**debounceDelay**](#debounceDelay) 
-- [**throttleDelay**](#throttleDelay) 
-- [**shouldAwait**](#shouldAwait) 
-- [**skipWaiting**](#skipWaiting) 
-- [**context**](#context)
+
 
 
 ## state mutation callback (fn)

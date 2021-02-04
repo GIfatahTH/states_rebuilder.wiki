@@ -1,3 +1,15 @@
+# Table of Contents <!-- omit in toc --> 
+- [**creator**](#creator) 
+- [**initialState**](#initialState) 
+- [**onInitialized and onDisposed**](#onInitialized-and-onDisposed) 
+- [**onSetState**](#onSetState) 
+- [**onWaiting, onError and onData**](#onWaiting,-onError-and-onData) 
+- [**dependsOn**](#dependsOn) 
+- [**undoStackLength**](#undoStackLength) 
+- [**persist**](#persist) 
+- [**autoDisposeWhenNotUsed**](#autoDisposeWhenNotUsed) 
+- [**isLazy**](#isLazy) 
+- [**debugPrintWhenNotifiedPreMessage**](#debugPrintWhenNotifiedPreMessage)
 
 ```dart
 Injected<T> RM.inject<T>(
@@ -87,19 +99,6 @@ final counter = 0.inj();
 final switcher = false.inj();
 final model = Model().inj<Model>();
 ```
-
-Content:
-- [**creator**](#creator) 
-- [**initialState**](#initialState) 
-- [**onInitialized and onDisposed**](#onInitialized-and-onDisposed) 
-- [**onSetState**](#onSetState) 
-- [**onWaiting, onError and onData**](#onWaiting,-onError-and-onData) 
-- [**dependsOn**](#dependsOn) 
-- [**undoStackLength**](#undoStackLength) 
-- [**persist**](#persist) 
-- [**autoDisposeWhenNotUsed**](#autoDisposeWhenNotUsed) 
-- [**isLazy**](#isLazy) 
-- [**debugPrintWhenNotifiedPreMessage**](#debugPrintWhenNotifiedPreMessage)
 
 ## creator
 The **`creator`** parameter is a callback the is used to create the injected state. When `refresh` method is invoked on the injected state, the `creator` callback is re-executed to define the new state.

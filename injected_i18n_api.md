@@ -11,7 +11,7 @@ With `RM.injectI18N`, app internationalization has never been easier.
 - [**Consume the translation**](#Consume-the-translation) 
 - [**Change locale**](#Change-locale)   
 - [**Device system locale**](#Device-system-locale)
-- [**supported locales*](#supported-locales)   
+- [**supported locales**](#supported-locales)   
 
 ## Create translation classes
 You start by creating the translation class.

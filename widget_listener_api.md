@@ -10,7 +10,9 @@
 - [listenTo (Extension of list of Injected state)](#listenTo-(Extension-of-list-of-Injected-state))
     - [The combined status (OnCombined)](#The-combined-status-(OnCombined))
     - [The exposed state](#The-exposed-state)
+- [On.future](#On.future)
 - [Child](#child) 
+- [TopAppWidget](#TopAppWidget)
 - [futureBuilder](#futureBuilder)
     - [future](#future)
     - [onWaiting](#onWaiting)
@@ -79,6 +81,21 @@ On.or(
     or: => MyWidget(),
 ).listenTo(model);
 
+//Used to listen to a future.
+On.future<F>(
+    onWaiting: ()=> Text('Waiting..'),
+    onError: (error, refresher) => Text('Error'),//Future can be reinvoked
+    onData: (data)=> MyWidget(),
+).future(()=> anyKindOfFuture);
+
+//This widget subscribe to the `stateAsync` of the injected model.
+//This is a one-time subscription of the onWaiting and onError and 
+//ongoing subscription of onData
+On.future<F>(
+    onWaiting: ()=> Text('Waiting..'),
+    onError: (error, refresher) => Text('Error'),//Future can be reinvoked
+    onData: (data)=> MyWidget(),
+).listenTo(model);
 ```
 ### onSetState
 Use for side effects to be called after notification and just before widget rebuild. It take an `On` object.
@@ -88,7 +105,7 @@ On(
 ).listenTo(
    model,
    onSetState: On.error(
-       (err)=> //show snack bare or navigate to an other page
+       (err)=> //show snack bar or navigate to an other page
    )
 );
 
@@ -128,7 +145,7 @@ OnCombined.all(
 ).listenTo(
   [model1, model2, model3],
    onSetState: On.error(//If any has error
-        (err)=> //show snack bare or navigate to an other page
+        (err)=> //show snack bar or navigate to an other page
     ),
 ),
 ```
@@ -198,6 +215,89 @@ OnCombined.data(
   ),
 )
 ```
+
+## On.future
+### On.future( ... ).future()
+```dart
+ ///To listen to any future
+ On.future<T>({
+     required Widget Function()? onWaiting, 
+     //In cas of error the future can be re-invoked
+     required Widget Function(dynamic, void Function() refresh)? onError, 
+     required Widget Function(T data) onData
+     }).future(
+        Future<T> Function() future, {
+        void Function()? dispose, 
+        On<void>? onSetState, 
+        Key? key
+      }
+    );
+```
+Example::
+```dart
+onFuture(
+    onWaiting: ()=> CircularProgressIndicator(),
+    onError: (dynamic error, void Function() refresh){
+        return Column(
+            children: [
+                Text(error.message),
+                RaisedButton(
+                    child: Text('Refresh'),
+                    onPressed: ()=> refresh(),
+                )
+            ]
+        )
+    },
+    onData: (data)=> Text('data');
+).future(()=> Future.delayed(Duration(seconds:1)), ()=> 'Data');
+```
+Here once the widget is inserted into the widget tree, it displays a `CircularProgressIndicator` for one second, and if the future resolves successfully a text showing the data is displayed.
+
+In case when the future fails, the error message is displayed, with a `RaisedButton` used to refresh and reinvoke the future and display a `CircularProgressIndicator` while waiting for the future .
+
+### On.future( ... ).listenTo()
+```dart
+ ///To listen to an injected state
+ On.future<T>({
+     //onWaiting and onError are one-time listeners.
+     required Widget Function()? onWaiting, 
+     //In cas of error the future can be re-invoked
+     required Widget Function(dynamic, void Function() refresh)? onError, 
+     //onData continues listening to the injected model
+     required Widget Function(T data) onData
+     }).listenTo(
+        Injected<T> injected, {
+        void Function()? dispose, 
+        On<void>? onSetState, 
+        Key? key
+      }
+    );
+```
+
+Example :
+
+```dart
+final model = RM.injectFuture(()=> ...);
+On.future(
+    onWaiting: ()=> CircularProgressIndicator(),
+    onError: (dynamic error, void Function() refresh){
+        return Column(
+            children: [
+                Text(error.message),
+                RaisedButton(
+                    child: Text('Refresh'),
+                    onPressed: ()=> refresh(),
+                )
+            ]
+        )
+    },
+    onData: (data)=> Text('data');
+).future(()=> model.stateAsync);
+```
+`onWaiting` and` onError` are invoked once after creating the widget. Then they lose connection with the injected state.
+
+`onData` continues to listen for the injected state and rebuilds itself if the injected state issues a notification with the onData state.
+
 ## Child
 Child widget is used in combination of other listener widgets to control the part of sub widget tree to rebuild.
 

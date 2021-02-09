@@ -9,15 +9,15 @@ It is very easy to dynamically switch the theme of your app. states_rebuilder of
 - [**get the current theme**](#get-the-current-theme)  
 - [**Setting a theme**](#Setting-a-theme)  
 - [**toggle between light and dark theme**](#toggle-between-light-and-dark-theme)  
-- [**set ThemeMode **](#set-ThemeMode)  
+- [**set ThemeMode**](#set-ThemeMode)  
 - [**check the theme dark (isDarkTheme)**](#check-the-theme-dark-(isDarkTheme))  
 - [**get supported themes**](#get-supported-themes)  
-- [**listen to theme change**](#listen-to-theme change)  
+- [**listen to theme change**](#listen-to-theme-change)  
 
 
 ## InjectedTheme
 
-Suppose our `InjectedAuth` state is named `user`.
+Suppose our `InjectedAuth` state is named `theme`.
 
 
 ```dart

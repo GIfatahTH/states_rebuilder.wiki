@@ -23,13 +23,13 @@ In such a situation, we are interested in four operations:
   - [**repository**](#repository)  
   - [**param**](#param)   
   - [**readOnInitialization**](#readOnInitialization)   
+  - [**onCRUD for side effects**](#onCRUD-for-side-effects)   
 - [**CREATE**](#CREATE)   
   - [**item**](#item)   
   - [**param**](#param)   
   - [**isOptimistic**](#isOptimistic)   
-  - [**onStateMutation**](#onStateMutation)   
-  - [**onCRUD**](#onCRUD)   
-  - [**onError**](#onError)   
+  - [**onStateState**](#onStateState)   
+  - [**onCRUD for side effects**](#onCRUD-for-side-effect)   
 - [**READ**](#READ)   
 - [**update**](#update)   
   - [**where**](#where)   
@@ -41,6 +41,7 @@ In such a situation, we are interested in four operations:
   - [**call(context)**](#call(context))
   - [**of(context)**](#of(context))
   - [**reInherited**](#reInherited)
+- [**On.crud**](#On.crud)
 - [**Get the repository**](#Get-the-repository)   
   - [**getRepoAs**](#getRepoAs)   
 - [**Testing and injectCRUDMock**](#Testing-and-injectCRUDMock)   
@@ -225,6 +226,7 @@ InjectedCRUD<T, P>  products = RM.injectCRUD<T, P>(
   ICRUD<T, P> Function() repository, {
     P Function()? param, 
     bool readOnInitialization = false, 
+    _OnCRUD<void>? onCRUD, 
     //Similar to any Injected
     void Function(List<T>)? onInitialized, 
     void Function(List<T>)? onDisposed, 
@@ -250,6 +252,23 @@ For the remainder of the parameters see [`Injected` API](rm_injected_api).
 
 > Notice that the state of the `InjectedCRUD<T, Param>` is of type `List<T>`.
 
+### OnCRUD for side effects
+It is used for side effects. It offers three hooks:
+- onWaiting: while the database is querying. 
+- onError: if the query ends with error
+- onResult; if the request ends successfully. It exposes the result fo the query (ex: number of rows updated).
+
+#### `OnCRUD` vs `onSetState`:
+- Both used for side effects.
+- In pessimistic mode they are equivalent.
+  - In `OnCRUD` the onWaiting is called while waiting for the backend service result.
+- In optimistic mode, the difference is in the onWaiting hook.
+  - In `onSetState` the onWaiting in never called.
+- OnsetState has onData callback.
+- `OnCRUD` has onResult callback that exposes the return result for the backend service.
+
+
+
 ## CREATE
 To create an item and add it to the state, we use the `create` method.
 
@@ -259,9 +278,8 @@ Future<T?> products.crud.create(
     T item, {
     P Function(P? param)? param,
     bool isOptimistic = true,
-    void Function()? onStateMutation,
-    void Function(dynamic result)? onCRUD,
-    void Function(dynamic error)? onError,
+    On<void>? onSetState, 
+    void Function(dynamic result)? onResult,
 })
 ```
 ### item
@@ -277,16 +295,11 @@ In case you want to wait for the query to end, for example, to get an ID from th
 
 > Notice that the state is mutated and listeners are notified without using the `setState` method.
 
-### onStateMutation
-When you are in the optimistic mode, the state is first mutated before sending the query. the `onStateMutation` hook is invoked at this moment.
+### onStateState
+Similar to setState defined in the `RM.injectCRUD`.
 
-If you are in the pessimistic mode, `onStateMutation` has no difference with the `onCRUD` parameter. 
-
-### onCRUD
-The hook is called when the sent query is complete successfully. It exposes the result returned by the backend service.
-
-### onError
-It is invoked when the backend service fails to perform the query. It exposes the thrown error.
+### onResult
+Invoked after the backend query ends usefully and exposed the return result. The return result may contain information on the last id added, number of item updated or deleted.
 
 Example from todo app:
 ```dart
@@ -297,9 +310,21 @@ Example from todo app:
 ## READ
 To READ from the backend or database and mutate the state to hold the returned result and notify listeners, we use the `read` method.
 
+ On<void>? onSetState, 
+    _OnCRUD<void>? onCRUD, 
+### onStateStatek
+Similar to setState defined in the `RM.injectCRUD`.
+
+### onCRUD for side effects
+Similar to setState defined in the `RM.injectCRUD`.[See here](#onCRUD)
+
+
 
 ```dart
-Future<List<T>> products.crud.read({P Function(Param? param)? param})
+Future<List<T>> products.crud.read({
+  P Function(Param? param)? param,
+  On<void>? onSetState, 
+  })
 ```
 If `param` is not defined the default `param` as defined when injecting the state is used. 
 
@@ -327,9 +352,8 @@ Future<void> products.crud.update({
   required T Function(T item) set, 
   //Similar to create method
   P Function(P? param)? param, 
-  void Function()? onStateMutation, 
-  void Function(dynamic result)? onCRUD, 
-  void Function(dynamic error)? onError, 
+  On<void>? onSetState, 
+  void Function(dynamic result)? onResult,
   bool isOptimistic = true
 })     
 ```
@@ -359,9 +383,8 @@ Future<void> products.crud.delete({
     required bool Function(T item) where,
     //Similar to create method
     P Function(P? param)? param,
-    void Function()? onStateMutation,
-    void Function(dynamic result)? onCRUD,
-    void Function(dynamic error)? onError,
+    On<void>? onSetState, 
+    void Function(dynamic result)? onResult,
     bool isOptimistic = true,
   
 })     
@@ -415,6 +438,14 @@ Widget build(BuildContext context) {
         );
   ).listenTo(products);
 ```
+In the ListBuilder, we used the `inherited` method to display the` ItemWidget`. This has huge advantages:
+
+- As the `inherited` method inserts an` InheritedWidget` above`ItemWidget`, we can take advantage of everything you know about` InheritedWidget`.
+- Using const constructors for item widgets.
+- Item widgets can be gigantic widgets with a long widget tree. We can easily get the state of an item and mutate it with the state of the original list of items even in the deepest widget.
+- The `inherited` method, binds the item to the list of items so that updating an item updates the state of the list of items and sends an update request to the database. Likewise, updating the list of items will update the `ItemWidget` even if it is built with the const constructor.
+
+
 ### call(context)
 From a child of the item widget, we can obtain an injected state of the item using the call method:
 ```dart
@@ -455,6 +486,33 @@ RM.navigate.to(
   )
 )
 ```
+
+## On.crud
+As the CREATE, UPDATE, DELETE functions can be performed optimistically, the user will not notice anything. Looks like he's dealing with a simple sync list of items.
+
+If we want to show the user that something is happening in the background, we can use the `On.crud` listener.
+
+```dart
+On.crud<T>({
+  required T Function()? onWaiting, 
+  required T Function(dynamic)? onError, 
+  required T Function(dynamic) onResult
+  }).listen(products)
+```
+- onWaiting: while the database is querying. 
+- onError: if the query ends with error
+- onResult; if the request ends successfully. It exposes the result fo the query (ex: number of rows updated).
+
+#### `OnCRUD` vs `On.all` or On.or:
+- Both used to listen to injected state.
+- In pessimistic mode they are equivalent.
+- In optimistic mode, the difference is in the onWaiting hook.
+  - In `On.all` the onWaiting in never called.
+  - In `On.crud` the onWaiting is called while waiting for the backend service result.
+- `On.all` has onData callback.
+- `On.crud` has onResult callback that exposes the return result for the backend service.
+
+
 ## Get the repository
 If you have custom methods defined in the repository, you can call them after you get the repository.
 ### getRepoAs

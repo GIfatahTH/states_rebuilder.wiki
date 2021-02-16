@@ -10,6 +10,33 @@ MaterialApp(
 )
 ```
 
+For named navigation it is recommended to use the `onGenerateRoute` of the `MaterialApp` and delegate it to states_rebuilder :
+
+```dart
+ final widget_ = MaterialApp(
+      navigatorKey: RM.navigate.navigatorKey,
+      onGenerateRoute: RM.navigate.onGenerateRoute(
+        {
+          '/': (_) => HomePage('Home'),
+          'page1': (param) => Route1(param as String),
+          'Route2': (param) => Route2(param as int),
+        },
+        //Optional argument
+        unknownRoute: Scaffold(
+            appBar: AppBar(),
+            body: Center(
+              child: Text('404'),
+            ),
+          ),
+      ),
+    );
+```
+Notice that `RM.navigate.onGenerateRoute` takes the map of routes and returns the onGenerateRoute to be used in the [MaterialApp.onGenerateRoute].
+
+The routes map is of type `<String, Widget Function(Object? arguments)>` where arguments is the [RouteSettings.settings.arguments]
+
+> You can use named routes the conventional way and it will work except for page transition animation.
+
 ## Navigation
  
 states_rebuilder follows the naming convention as in Flutter SDK, with one minor change:
@@ -20,6 +47,14 @@ states_rebuilder follows the naming convention as in Flutter SDK, with one minor
 ```dart
  RM.navigate.to(NextPage()); //Flutter: push
 ```
+You can specify a name to the route  (e.g., "/settings"). It will be used with `backUntil`, `toAndRemoveUntil`, `toAndRemoveUntil`, and `toNamedAndRemoveUntil`.
+```dart
+ RM.navigate.to(NextPage(), name: '/routeName');
+
+ // calling backUntil:
+RM.navigate.backUntil('/routeName'); //Flutter: popUntil
+```
+
 2- push a named route:
 ```dart
  RM.navigate.toName('route-name'); //Flutter: pushNamed
@@ -28,6 +63,7 @@ states_rebuilder follows the naming convention as in Flutter SDK, with one minor
 ```dart
  RM.navigate.toReplacement(NextPage()); //Flutter: pushReplacement
 ```
+It has a `name` argument similar to `to` method.
 4- push a route and replace the current one:
 ```dart
  RM.navigate.toReplacementNamed('route-name'); //Flutter: pushReplacementNamed
@@ -39,6 +75,8 @@ states_rebuilder follows the naming convention as in Flutter SDK, with one minor
  // if 'route-name' is omitted, all previous routes are removed
  RM.navigate.toAndRemoveUntil(NextPage());  //The route stack contains only NextPage.
 ```
+It has a `name` argument similar to `to` method.
+
 6- push named route and remove util the route of the given name:
 ```dart
  RM.navigate.toNamedAndRemoveUntil('route-name', 'previous-route-name'); //Flutter: pushNamedAndRemoveUntil
@@ -167,4 +205,142 @@ To distinguish them from Dialogs and to emphasize that they need a Scaffold-rela
  RM.scaffold.openEndDrawer();//Flutter: Scaffold.of(context).openEndDrawer
 ```
 5- For anything, not mentioned here, you can use the scaffoldState exposed by states_rebuilder.
+
+
+## Page transition animation
+
+states_rebuilder offers four predefined page transition animations.
+* to animate the page from bottom to up, use : (This is the default Flutter animation):
+
+```dart
+main(){
+  //In the main app and before runApp method:
+  RM.navigate.transitionsBuilder = RM.transitions.bottomToUP();
+
+  runApp(MyApp());
+}
+```
+The above code works for widget routing as well as for named routing provided you use the `RM.navigate.onGenerateRoute` for named routes.
+
+In the latter case (named routing), you can use the `transitionBuilder` parameter of `RM.navigate.onGenerateRoute` to set the transition animation.
+
+```dart
+ final widget_ = MaterialApp(
+      navigatorKey: RM.navigate.navigatorKey,
+      onGenerateRoute: RM.navigate.onGenerateRoute(
+        {
+          '/': (_) => HomePage('Home'),
+          'page1': (param) => Route1(param as String),
+          'Route2': (param) => Route2(param as int),
+        },
+        //Optional argument
+        transitionsBuilder:  RM.transitions.bottomToUP();//uses the default flutter param
+      ),
+    );
+```
+
+Page transition animation consists of to animation: translation and opacity animations.
+
+You can set the tween, the curve, and the duration of the position and opacity animation:
+
+```dart
+RM.navigate.transitionsBuilder = RM.transitions.bottomToUP(
+    //Default: Duration(milliseconds: 300)
+    duration: Duration(milliseconds: 500), 
+    //Default: Tween<Offset>( begin: const Offset(0.0, 0.25), end: Offset.zero)
+    positionTween: Tween<Offset>( begin: const Offset(0.0, 1), end: Offset.zero),
+    //Default:  Curves.fastOutSlowIn;
+    positionCurve : Curves.bounceInOut,
+    //Default: Tween<double>(begin: 0.0, end: 1.0)
+    opacityTween: Tween<double>(begin: 0.0, end: 1.0),
+    //Curves.easeIn
+    opacityCurve : Curves.easeOut,
+  );
+```
+
+There are four predefined and configurable page transition animations:
+
+```dart
+RM.transitions.bottomToUP();
+RM.transitions.upToBottom();
+RM.transitions.leftToRight();
+RM.transitions.rightToLeft();
+```
+
+If your animation cannot be done with one of the four predefined animations, you can define your own using `transitionsBuilder` or` pageRouteBuilder` for full options
+
+Example of `transitionBuilder`:
+```dart
+void main(){
+
+    RM.navigate.transitionsBuilder =
+      (context, animation, secondaryAnimation, child) {
+    final positionTween = Tween<Offset>(
+      begin: const Offset(0.25, 0),
+      end: Offset.zero,
+    );
+    final opacityTween = Tween<double>(begin: 0.0, end: 1.0);
+    final Animation<Offset> _positionAnimation = animation.drive(
+      positionTween.chain(
+        CurveTween(curve: Curves.fastOutSlowIn),
+      ),
+    );
+    final Animation<double> _opacityAnimation = animation.drive(
+      opacityTween.chain(
+        CurveTween(curve: Curves.easeIn),
+      ),
+    );
+
+    return SlideTransition(
+      position: _positionAnimation,
+      child: FadeTransition(
+        opacity: _opacityAnimation,
+        child: child,
+      ),
+    );
+  };
+
+  runApp(MyApp());
+}
+```
+
+Example of the full option `pageRouteBuilder`:
+```dart
+ void main(){
+
+     RM.navigate.pageRouteBuilder = (Widget nextPage) => PageRouteBuilder(
+        transitionDuration: Duration(milliseconds: 2000),
+        reverseTransitionDuration: Duration(milliseconds: 2000),
+        pageBuilder: (context, animation, secondaryAnimation) => nextPage,
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          final positionTween = Tween<Offset>(
+            begin: const Offset(0.25, 0),
+            end: Offset.zero,
+          );
+          final opacityTween = Tween<double>(begin: 0.0, end: 1.0);
+          final Animation<Offset> _positionAnimation = animation.drive(
+            positionTween.chain(
+              CurveTween(curve: Curves.fastOutSlowIn),
+            ),
+          );
+          final Animation<double> _opacityAnimation = animation.drive(
+            opacityTween.chain(
+              CurveTween(curve: Curves.easeIn),
+            ),
+          );
+
+          return SlideTransition(
+            position: _positionAnimation,
+            child: FadeTransition(
+              opacity: _opacityAnimation,
+              child: child,
+            ),
+          );
+        },
+      );
+
+      runApp(MyApp())
+ }
+```
+
 

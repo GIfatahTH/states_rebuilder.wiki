@@ -30,7 +30,8 @@ In such a situation, we are interested in four operations:
   - [**isOptimistic**](#isOptimistic)   
   - [**onStateState**](#onStateState)   
   - [**onCRUD for side effects**](#onCRUD-for-side-effect)   
-- [**READ**](#READ)   
+- [**READ**](#READ)  
+  - [**middleState**](#middleState)   
 - [**update**](#update)   
   - [**where**](#where)   
   - [**set**](#set)   
@@ -228,6 +229,7 @@ InjectedCRUD<T, P>  products = RM.injectCRUD<T, P>(
     bool readOnInitialization = false, 
     _OnCRUD<void>? onCRUD, 
     //Similar to any Injected
+    SnapState<T> Function(MiddleSnapSate<List<T>> ) middleSnapState,
     void Function(List<T>)? onInitialized, 
     void Function(List<T>)? onDisposed, 
     On<void>? onSetState, 
@@ -308,10 +310,20 @@ Example from todo app:
 ```
 
 ## READ
-To READ from the backend or database and mutate the state to hold the returned result and notify listeners, we use the `read` method.
+To READ from the backend or database and mutate the state and notify listeners, we use the `read` method.
+### middleState
+It is a callback that exposes the current list of items just before mutation and the list of items that results from querying the backend service and returns a new list of times to be used to mutate the state.
 
- On<void>? onSetState, 
-    _OnCRUD<void>? onCRUD, 
+If not defined the state will be mutated to hold the new obtained list of items. If you want to append the new list of items to the old one :
+
+```dart
+  product.crud.read(
+   middleState: (state, nextState) {
+     return [..state, ...nextState];
+   }
+  )
+```
+
 ### onStateStatek
 Similar to setState defined in the `RM.injectCRUD`.
 
@@ -495,12 +507,12 @@ If we want to show the user that something is happening in the background, we ca
 ```dart
 On.crud<T>({
   required T Function()? onWaiting, 
-  required T Function(dynamic)? onError, 
+  required T Function(dynamic err, void Function refresh)? onError, 
   required T Function(dynamic) onResult
   }).listen(products)
 ```
 - onWaiting: while the database is querying. 
-- onError: if the query ends with error
+- onError: if the query ends with an error. IT exposes a refresher to reinvoke the async call that caused the error.
 - onResult; if the request ends successfully. It exposes the result fo the query (ex: number of rows updated).
 
 #### `OnCRUD` vs `On.all` or On.or:

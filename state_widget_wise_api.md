@@ -76,7 +76,7 @@ The global injected model as more options:
                 //Called if at least one item state is waiting
                 print('onWaiting');
             }
-            onError: (e, s) {
+            onError: (err, refresh) {
                 //Called if at least one item state throws an error
                 print('error');
             },

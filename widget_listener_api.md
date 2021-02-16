@@ -63,14 +63,14 @@ On.data(()=> MyWidget()).listenTo(model);
 On.waiting(()=> MyWidget()).listenTo(model);
 
 //On.error() constructor: the widget is rebuild only if notification has `hasError` or `hasData` state status
-On.error(()=> MyWidget()).listenTo(model);
+On.error((err, refresh)=> MyWidget()).listenTo(model);
 
 
 //On.all() constructor: for each state status there is a corresponding widget to render
 On.all(
     onIdle: ()=> Text('Idle'),
     onWaiting: ()=> Text('Waiting..'),
-    onError: (error) => Text('Error'),
+    onError: (err, refresh) => Text('Error'),
     onData: ()=> MyWidget(),
 ).listenTo(model);
 
@@ -139,13 +139,13 @@ You can listen to a list of Injected state and expose a combined state of them.
 ```dart
 OnCombined.all(
     onWaiting: ()=> Text('Waiting..'),//if any is waiting
-    onError: (error) => Text('Error'),//if any has error
+    onError: (err, refresh) => Text('Error'),//if any has error
     onIdle: ()=> Text('Idle'),//if any is idle
     onData: ()=> MyWidget(),// if all have data
 ).listenTo(
   [model1, model2, model3],
    onSetState: On.error(//If any has error
-        (err)=> //show snack bar or navigate to an other page
+        (err, refresh)=> //show snack bar or navigate to an other page
     ),
 ),
 ```
@@ -349,7 +349,7 @@ model.futureBuilder(
 //Listen to the state
 On.all(
     onWaiting: ()=> ..,
-    onError: (error)=> ..
+    onError: (err, refresh)=> ..
     onData: (data)=>...
 ).listenTo(model)
 ```

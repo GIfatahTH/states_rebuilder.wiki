@@ -29,6 +29,7 @@ InjectedTheme<Key> theme = injectTheme<Key>({
     ThemeMode themeMode = ThemeMode.system,
     String? persistKey,
     //Similar to other injects
+    SnapState<T> Function(MiddleSnapSate<Key> ) middleSnapState,
     void Function(Key s)? onInitialized,
     void Function(Key s)? onDisposed,
     On<void>? onSetState,
@@ -100,7 +101,7 @@ theme.supportedLightThemes; //get a list of light supported themes
 theme.supportedDarkThemes; //get a list of dark supported themes
 ```
 ## listen to theme change
-To listen to the InjectedTheme state, we use the TopWidget that must be on top of the MaterialApp widget.
+To listen to the InjectedTheme state, we use the TopAppWidget that must be on top of the MaterialApp widget.
 ```dart
 void main() {
   runApp(MyApp());
@@ -110,7 +111,7 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return TopWidget(//Use TopWidget
+    return TopAppWidget(//Use TopAppWidget
       injectedTheme: theme, //Set te injectedTheme
       builder: (context) {
         return MaterialApp(

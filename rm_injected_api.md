@@ -3,6 +3,7 @@
 - [**initialState**](#initialState) 
 - [**onInitialized and onDisposed**](#onInitialized-and-onDisposed) 
 - [**onSetState**](#onSetState) 
+- [**middleSnapState**](#middleSnapSate) 
 - [**onWaiting, onError and onData**](#onWaiting,-onError-and-onData) 
 - [**dependsOn**](#dependsOn) 
 - [**undoStackLength**](#undoStackLength) 
@@ -18,6 +19,7 @@ Injected<T> RM.inject<T>(
         void Function(T)? onInitialized, 
         void Function(T)? onDisposed, 
         On<void>? onSetState, 
+        SnapState<T> Function(MiddleSnapSate<T> ) middleSnapState,
         void Function()? onWaiting, 
         void Function(T)? onData, 
         void Function(dynamic, StackTrace?)? onError, 
@@ -37,6 +39,7 @@ Injected<T> RM.injectFuture<T>(
         void Function(T)? onInitialized, 
         void Function(T)? onDisposed, 
         On<void>? onSetState, 
+        SnapState<T> Function(MiddleSnapSate<T> ) middleSnapState,
         void Function()? onWaiting, 
         void Function(T)? onData, 
         void Function(dynamic, StackTrace?)? onError, 
@@ -57,6 +60,7 @@ Injected<T> RM.injectStream<T>(
         void Function(T, StreamSubscription)? onInitialized, 
         void Function(T)? onDisposed, 
         On<void>? onSetState, 
+        SnapState<T> Function(MiddleSnapSate<T> ) middleSnapState,
         void Function()? onWaiting, 
         void Function(T)? onData, 
         void Function(dynamic, StackTrace?)? onError, 
@@ -76,6 +80,7 @@ Injected<T> RM.injectFlavor<T>(
         void Function(T)? onInitialized, 
         void Function(T)? onDisposed, 
         On<void>? onSetState, 
+        SnapState<T> Function(MiddleSnapSate<T> ) middleSnapState,
         void Function()? onWaiting, 
         void Function(T)? onData, 
         void Function(dynamic, StackTrace?)? onError, 
@@ -159,28 +164,28 @@ On.data(()=> print('data'));
 // Called when notified with waiting status
 On.waiting(()=> print('waiting'));
 // Called when notified with error status
-On.error(()=> print('error'));
+On.error((error, refresh)=> print('error'));
 // Exhaustively handle all four status
 On.all(
  onIdle: ()=> print('Idle'), // If is Idle
  onWaiting: ()=> print('Waiting'), // If is waiting
- onError: (err)=> print('Error'), // If has error 
+ onError: (err, refresh)=> print('Error'), // If has error 
  onData: ()=> print('Data'), // If has Data
 )
 // Optionally handle the four status
 On.or(
  onWaiting: ()=> print('Waiting'),
- onError: (err)=> print('Error'),
+ onError: (err, refresh)=> print('Error'),
  onData: ()=> print('Data'),
  or: () => print('or')
 )
 ```
-Note that side effects defined hare are the default side effects, they can be overridden for a particular call of `setState` method. See [setState API](set_state_api#onSetState).
+Note that side effects defined here are the default side effects, they can be overridden for a particular call of `setState` method. See [setState API](set_state_api#onSetState).
 Example:
 ```dart
 final model = RM.inject(
  ()=> Model(),
- onSetState: On.error(
+ onSetState: On.error((err, refresh)...),
  onWaiting: ()=> print('Show snack bar…'),
  )
 )
@@ -189,10 +194,108 @@ model.setState((s)=> …);
 //But if On.error is defined for a setState, it will override the default definition, and show a dialog and not a snack bar
 model.setState(
  (s)=> ..,
- onSetState: On.error(
+ onSetState:  On.error((err, refresh)...)
  onWaiting: ()=> print('Show dialog…'),
  )
 )
+```
+## middleSnapState
+This is a callback that is used to track the state's life and transitions. It exposes a `MiddleSnapState<T>` object and returns a `SnapState<T>`.
+
+The `MiddleSnapState<T>` objects, holds a snap of the state before state calculation (called `currentSnap`) and a snap of the state after new calculation and just before state mutation.
+
+It is the right palace to log some valuable information about the state for debugging purposes.
+
+```dart
+final model = RM.inject(
+    ()=> Model(),
+    middleSnapState: (middleSnap) {
+        print(middleSnap.currentSnap); //snap state before calculation
+        print(middleSnap.nextSnap); //snap state after calculation
+        //
+        if(middleSnap.nextSnap.hasError) {
+            //Error and stackTraces can be sent to a an error tracking service
+            print(middleSnap.nextSnap.error);
+            print(middleSnap.nextSnap.stackTrace);
+        }
+
+        //
+        middleSnap.print(); //Build-in logger
+
+        ///If return nothing or return null, the state will be mutate to hold the nextSnap
+    },
+)
+```
+For more information about the build-in logger see [here](debugging)
+
+Inside the middleSnapSate callback, you can change how the state will be mutated.
+Here is an example of a count-down timer that counts from 60 to 0 seconds
+
+```dart
+final timer = RM.injectStream<int>(
+  //stream emits 0, 1, 2, ... infinitely
+  () => Stream.periodic(Duration(seconds: 1), (tick) => tick + 1),
+  middleSnapState: (middleSnap) {
+    if (middleSnap.nextSnap.data > 60) {
+      //cancel subscription and return the currentSnap (holds 0)
+      timer.subscription.cancel();
+      return middleSnap.currentSnap;
+    }
+    return middleSnap.nextSnap.copyToHasData(
+      // It will return a state of 60, 59, 58, ... 0
+      60 - middleSnap.nextSnap.data,
+    );
+  },
+)
+
+class App extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: On(
+            () => Text(timer.state.toString()),
+          ).listenTo(timer),
+        ),
+      ),
+    );
+  }
+}
+```
+
+This is another example of email field validation
+```dart
+final email = RM.inject<String>(
+  () => '',
+  middleSnapState: (middleSnap) {
+    if (middleSnap.nextSnap.hasData) {
+      if (!middleSnap.nextSnap.data.contains('@')) {
+        return middleSnap.nextSnap.copyToHasError(
+          Exception('Enter a valid Email'),
+        );
+      }
+    }
+  },
+);
+
+class App extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        body: On(
+          () => TextField(
+            onChanged: (value) => email.state = value,
+            decoration: InputDecoration(
+              errorText: email.error?.message,
+            ),
+          ),
+        ).listenTo(email),
+      ),
+    );
+  }
+}
 ```
 
 ## onWaiting, onError and onData

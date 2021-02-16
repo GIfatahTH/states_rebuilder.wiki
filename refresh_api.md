@@ -91,7 +91,7 @@ class App extends StatelessWidget {
       child: products.futureBuilder(
         // show a CircularProgressIndicator for the first fetch of products
         onWaiting: () => CircularProgressIndicator(),
-        onError: (err) => Text('error : $err'),
+        onError: (err,refresh) => Text('error : $err'),
         onData: (_) {
           //Update listView after onRefresh call
           return On.data(

@@ -216,6 +216,7 @@ InjectedAuth<T, P> user =  RM.injectAuth<T, P>(
     Duration Function(T auth)? autoSignOut,
     PersistState<T> Function()? persist,
     //Similar to other Injected
+    SnapState<T> Function(MiddleSnapSate<T> ) middleSnapState,
     void Function(T s)? onInitialized,
     void Function(T s)? onDisposed,
     On<void>? onSetState,
@@ -292,7 +293,7 @@ final user = RM.injectAuth<User, UserParam>(
     },
   ),
   autoSignOut: (user) {
-    //get time to expire form the exposed user
+    //get time to expire from the exposed user
     final timeToExpiry = user.token.expiryDate
         .difference(
           DateTimeX.current,

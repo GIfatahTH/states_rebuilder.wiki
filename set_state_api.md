@@ -88,18 +88,18 @@ On.data(()=> print('data'));
 // Called when notified with waiting status
 On.waiting(()=> print('waiting'));
 // Called when notified with error status
-On.error(()=> print('error'));
+On.error((err, refresh)=> print('error'));
 // Exhaustively handle all four status
 On.all(
   onIdle: ()=> print('Idle'), // If is Idle
   onWaiting: ()=> print('Waiting'), // If is waiting
-  onError: (err)=> print('Error'), // If has error 
+  onError: (err, refresh)=> print('Error'), // If has error 
   onData:  ()=> print('Data'), // If has Data
 )
 // Optionally handle the four status
 On.or(
   onWaiting: ()=> print('Waiting'),
-  onError: (err)=> print('Error'),
+  onError: (err, refresh)=> print('Error'),
   onData:  ()=> print('Data'),
   or: () =>  print('or')
 )
@@ -110,7 +110,7 @@ example:
 final model = RM.inject(
     ()=> Model(),
     onSetState: On.error(
-        (err)=> ...
+        (err, refresh)=> ...
     )
 );
 

@@ -10,6 +10,7 @@ Authentication and authorization are yet other common tasks that states_rebuilde
   - [onUnsigned](#onUnsigned)  
   - [autoSignOut](#autoSignOut)  
   - [persist](#persist)  
+- [On.auth](#On.auth)
 - [signUp](#signUp)  
   - [param](#param)  
   - [onAuthenticated](#onAuthenticated)  
@@ -307,6 +308,39 @@ final user = RM.injectAuth<User, UserParam>(
   onSetState: On.error(ErrorHandler.showErrorSnackBar),
 );
 ```
+
+## On.auth
+To listen to the InjectedAuth state use `On.Auth`
+
+`On.auth` listens to the [InjectedAuth] and waits until the authentication ends.
+
+`onInitialWaiting` is called once when the auth state is initialized.
+
+`onWaiting` is called whenever the auth state is waiting for authentication.
+
+`onUnsigned` is called when the user is signed out. Typically used to render Auth page.
+
+
+`onSigned` is called when the user is signed. Typically used to render User home page.
+
+By default, the switch between the onSinged and the onUnsigned pages is a simple widget replacement. To use the navigation page transition animation, set [userRouteNavigation] to true. In this case, you need to set the [RM.navigate.navigatorKey].
+
+```dart
+On.auth(
+    onInitialWaiting: ()=> Text('Waiting  on initial..')
+    onWaiting: ()=> Text('Waiting..'),
+    onUnsigned: ()=> AuthPage(),
+    onSigned: ()=> HomeUserPage(),
+).listenTo(
+    user,
+    useRouteNavigation: false,
+    dispose: (){},
+    onSetState: On((){}),
+    key: Key(),
+  }
+);
+```
+
 ## signUp
 To signUp, mutate the state and notify the listener, you use the signUp method.
 

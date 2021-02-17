@@ -229,7 +229,7 @@ InjectedCRUD<T, P>  products = RM.injectCRUD<T, P>(
     bool readOnInitialization = false, 
     _OnCRUD<void>? onCRUD, 
     //Similar to any Injected
-    SnapState<T> Function(MiddleSnapSate<List<T>> ) middleSnapState,
+    SnapState<T> Function(MiddleSnapSate<List<T>>) middleSnapState,
     void Function(List<T>)? onInitialized, 
     void Function(List<T>)? onDisposed, 
     On<void>? onSetState, 
@@ -279,9 +279,11 @@ To create an item and add it to the state, we use the `create` method.
 Future<T?> products.crud.create(
     T item, {
     P Function(P? param)? param,
+    T Function(T state, T nextState) middleState,
     bool isOptimistic = true,
     On<void>? onSetState, 
     void Function(dynamic result)? onResult,
+    
 })
 ```
 ### item

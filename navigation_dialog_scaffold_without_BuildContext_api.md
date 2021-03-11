@@ -6,7 +6,7 @@ With `states_rebuilder`, you can perform side effects that require a `BuildConte
 - [**Dialogs and Sheets**](#Dialogs-and-Sheets)  
 - [**Show bottom sheets, snackBars and drawers that depend on the scaffolding**](#Show-bottom-sheets,-snackBars-and-drawers-that-depend-on-the-scaffolding)  
 - [**Page transition animation**](#Protected-routes)  
-- [**Nested Routes and dynamic segment*s*](#Nested-Routes-and-dynamic-segments)  
+- [**Nested Routes and dynamic segments**](#Nested-Routes-and-dynamic-segments)  
 - [**SubRoute transition animation**](#SubRoute-transition-animation)  
 - [**Protected routes**](#Protected-routes)  
 

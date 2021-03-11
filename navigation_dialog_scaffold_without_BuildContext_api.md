@@ -1,4 +1,16 @@
+
 With `states_rebuilder`, you can perform side effects that require a `BuildContext` without being forced to be in the widget tree.
+
+# Table of Contents <!-- omit in toc --> 
+- [**Navigation*](#Navigation)  
+- [**Dialogs and Sheets*](#Dialogs-and-Sheets)  
+- [**Show bottom sheets, snackBars and drawers that depend on the scaffolding*](#Show-bottom-sheets,-snackBars-and-drawers-that-depend-on-the-scaffolding)  
+- [**Page transition animation*](#Protected-routes)  
+- [**Nested Routes and dynamic segments*](#Nested-Routes-and-dynamic-segments)  
+- [**SubRoute transition animation*](#SubRoute-transition-animation)  
+- [**Protected routes*](#Protected-routes)  
+
+
 
 In order for states_rebuilder to navigate and display dialogs without a `BuildContext`, we need to set the` navigatorKey` of the` MaterialApp` widget and assign it to` RM.navigate.navigatorKey`.
 
@@ -18,8 +30,37 @@ For named navigation it is recommended to use the `onGenerateRoute` of the `Mate
       onGenerateRoute: RM.navigate.onGenerateRoute(
         {
           '/': (_) => HomePage('Home'),
-          'page1': (param) => Route1(param as String),
-          'Route2': (param) => Route2(param as int),
+          '/page1': (RouteData routeData) => Route1(routeData.arguments as String),
+          '/page2': (data) => RouteWidget(
+                  routes: {
+                    '/': (_) => NestedPage20(),
+                    '/nestedPage21': (_) => NestedPage21(),
+                  }
+            ),
+          '/page3/:userId': (RouteData data) {
+            //
+            final queryParams = data.queryParams;
+            final pathParams = data.pathParams;
+            final arguments = data.arguments;
+            //If we push the route like this:
+            //RM.navigate.toNamed(/page3/10, queryParams: {'postID': '1' }, arguments: 'Arguments'),
+            //
+            //The URL will look like this:
+            //
+            ///page3/10?poseID=1
+            //we get:
+            //data.queryParams == {'postID': '1' };
+            //data.pathParams == {'userId': '10' };
+            //data.arguments == 'Arguments';
+            //
+            //OR
+            //Inside a child widget of Page3 :
+            //
+            //context.routeQueryParams;
+            //context.routePathParams;
+            //context.routeArguments;
+            Page3(routeData.queryParams);
+          },
         },
         //Optional argument
         unknownRoute: Scaffold(
@@ -35,7 +76,7 @@ Notice that `RM.navigate.onGenerateRoute` takes the map of routes and returns th
 
 The routes map is of type `<String, Widget Function(Object? arguments)>` where arguments is the [RouteSettings.settings.arguments]
 
-> You can use named routes the conventional way and it will work except for page transition animation.
+> You can use named routes as in Flutter and it will work except for page transition animation.
 
 ## Navigation
  
@@ -58,6 +99,35 @@ RM.navigate.backUntil('/routeName'); //Flutter: popUntil
 2- push a named route:
 ```dart
  RM.navigate.toName('route-name'); //Flutter: pushNamed
+```
+ 
+ You can add query parameters :
+
+```dart
+ RM.navigate.toName('/route-name' , queryParams: { 'id', '1' }); 
+ //The url will looks like this: route-name?id=1
+```
+To get the queryParams you can use the exposed [RouteData]
+```dart
+ MaterialApp(
+      navigatorKey: RM.navigate.navigatorKey,
+      onGenerateRoute: RM.navigate.onGenerateRoute(
+        {
+          '/route-name': (RouteData data) {
+            final queryParams = data.queryParams;
+            final pathParams = data.pathParams;
+            final arguments = data.arguments
+            HomePage('Home')
+          },
+        },
+    );
+```
+To get the queryParams in a child widget of the route use:
+
+```dart
+ context.routeQueryParams;
+ context.routePathParams;
+ context.routeArguments;
 ```
 3- push a route and replace the current one:
 ```dart
@@ -342,5 +412,128 @@ Example of the full option `pageRouteBuilder`:
       runApp(MyApp())
  }
 ```
+
+## Nested Routes and dynamic segments
+
+you can use nested routes using `RouteWidget` like this:
+
+```dart
+return MaterialApp(
+    navigatorKey: RM.navigate.navigatorKey,
+    onGenerateRoute: RM.navigate.onGenerateRoute({
+      '/': (_) => LoginPage(),
+      '/posts': (_) => RouteWidget(
+            routes: {
+              '/:author': (RouteData data) {
+                  final queryParams = data.queryParams;
+                  final pathParams = data.pathParams;
+                  final arguments = data.arguments;
+
+                  //OR
+                  //Inside a child widget of AuthorWidget :
+                  //
+                  //context.routeQueryParams;
+                  //context.routePathParams;
+                  //context.routeArguments;
+                  return  AuthorWidget();
+
+              },
+              '/postDetails': (_) => PostDetailsWidget(),
+            },
+          ),
+      '/settings': (_) => SettingsPage(),
+    }),
+  );
+```
+
+
+In the UI:
+```dart
+RM.navigate.to('/'); // => renders LoginPage()
+RM.navigate.to('/posts'); // => 404 error
+RM.navigate.to('/posts/foo'); // =>  renders AuthorWidget(), with pathParams = {'author' : 'foo' }
+RM.navigate.to('/posts/postDetails'); // =>  renders PostDetailsWidget(),
+//If you are in AuthorWidget you can use relative path (name without the back slash at the beginning)
+RM.navigate.to('postDetails'); // =>  renders PostDetailsWidget(),
+RM.navigate.to('postDetails', queryParams : {'postId': '1'}); // =>  renders PostDetailsWidget(),
+```
+
+`RouteWidget` has `builder` parameters. it allows to insert widgets above the route.
+
+
+```dart
+return MaterialApp(
+    navigatorKey: RM.navigate.navigatorKey,
+    onGenerateRoute: RM.navigate.onGenerateRoute({
+      '/dashboard': (_) => RouteWidget(
+          builder: (Widget child) {
+            //child is the route output
+            //
+            //Instead you can set the entry point where router will display
+            //using context.routeWidget
+            return DashboardPage(child: child);
+          } ,
+          routes: {
+            '/': (_) => OverviewWidget(),
+            newUsers: (_) => RouteWidget(
+                  builder: (_) => NewUsersWidget(),
+                  routes: {
+                    '/:id': (_) => UserDetailWidget(),
+                  },
+                ),
+            sales: (_) => SalesWidget(),
+          },
+        ),
+    }),
+);
+```
+
+## SubRoute transition animation
+What is interesting is that if you define the `builder` and set the entry point where the router will display, only that part of the widget tree will be animated during page transition.
+
+You can override the default transition animation for a particular route using transitionsBuilder of the RouteWidget:
+
+```dart
+return MaterialApp(
+    navigatorKey: RM.navigate.navigatorKey,
+    onGenerateRoute: RM.navigate.onGenerateRoute({
+      '/dashboard': (_) => RouteWidget(
+          builder: (Widget child) {
+            return DashboardPage(child: child);
+          } ,
+          routes: {
+            '/': (_) => OverviewWidget(),
+            newUsers: (_) => RouteWidget(
+                  builder: (_) => NewUsersWidget(),
+                  routes: {
+                    '/:id': (_) => UserDetailWidget(),
+                  },
+                  transitionsBuilder: RM.transitions.upToBottom(),
+                ),
+            sales: (_) => SalesWidget(),
+          },
+          //The default custom animation.
+          transitionsBuilder: RM.transitions.leftToRight(),
+
+        ),
+    }),
+);
+```
+
+## Protected routes
+```dart
+return MaterialApp(
+    navigatorKey: RM.navigate.navigatorKey,
+    onGenerateRoute: RM.navigate.onGenerateRoute({
+      '/': (_) => Home(),
+      '/about': (_)=> About(),
+      '/profile': (data) {
+          return data.arguments != null ? Profile(data.arguments as User) : Login(),
+      }
+    }),
+  );
+```
+
+If you push the profile route with a valid user object the `Profile` page will be rendered, in the opposite case a `Login` page is displayed instead.
 
 

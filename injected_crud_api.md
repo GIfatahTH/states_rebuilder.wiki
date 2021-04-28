@@ -530,16 +530,21 @@ On.crud<T>({
 ## Get the repository
 If you have custom methods defined in the repository, you can call them after you get the repository.
 ### getRepoAs
+
+> Update: Before version 4.1.0 getRepoAs return a Future of the repository. And from version 4.1.0 the getRepoAs return the repository object.
+
 Example from todo app:
 ```dart
 //getting the repository
-final repo = await todos.getRepoAs<SqfliteRepository>();
+final repo =  todos.getRepoAs<SqfliteRepository>();
 //call count method
 return repo.count(
   TodoParam(filter: VisibilityFilter.completed),
 );
 ```
 ## Testing and injectCRUDMock
+> UPDATE: From version 4.1.0, default mock must be put inside the setUp method.
+
 It's very easy to test an app built with states_rebuilder.
 You just have to implement your repository with a fake implementation.
 
@@ -627,8 +632,10 @@ In test:
 
 ```dart
 void main() async {
-
-  todos.injectCRUDMock(() => FakeTodoRepository());
+  setUp((){
+    //Default and cross test mock must be put in the setUp method
+    todos.injectCRUDMock(() => FakeTodoRepository());
+  });
 
   testWidgets('test 1', (tester) async {
     .

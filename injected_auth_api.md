@@ -420,14 +420,18 @@ Called when use is signed out successfully. If it is defined here, it will overr
 If the user is persisted, when signing out the persisted user is deleted.
 
 ## Get the repository
+> Update: Before version 4.1.0 getRepoAs return a Future of the repository. And from version 4.1.0 the getRepoAs return the repository object.
+
 If you have custom defined methods in the repository, you can invoke them after getting the repository.
 
 Example from todo app:
 ```dart
 //getting the repository
-final repo = await user.getRepoAs<FireAuthRepository>();
+final repo = user.getRepoAs<FireAuthRepository>();
 ```
 ## Testing and injectAuthMock
+> UPDATE: From version 4.1.0, default mock must be put inside the setUp method.
+
 
 It is very easy to test an app built with states_rebuilder.
 You only have to implement your repository with a fake implementation.
@@ -508,8 +512,11 @@ In test:
 
 ```dart
 void main() async {
+  setUp((){
+    //Default and cross test mock must be put in the setUp method
+    user.injectAuthMock(() => FakeAuthRepository());
+  });
 
-  todos.injectAuthMock(() => FakeAuthRepository());
 
   testWidgets('test 1', (tester) async {
     .
@@ -518,7 +525,7 @@ void main() async {
 
   testWidgets('test 2', (tester) async {
     //mock with some stored Todos
-    todos.injectCRUDMock(() => FakeAuthRepository(
+    user.injectCRUDMock(() => FakeAuthRepository(
        error: Exception('Invalid email or password')
        ));
     

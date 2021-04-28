@@ -31,7 +31,7 @@ final animation = RM.injectAnimation(
 
 ## Implicit animation:
 
-Let's reproduce the `AnimatedContainer` example in official Flutter docs. ((link here)[https://api.flutter.dev/flutter/widgets/AnimatedContainer-class.html]).
+Let's reproduce the `AnimatedContainer` example in official Flutter docs.  ([link here](https://api.flutter.dev/flutter/widgets/AnimatedContainer-class.html)).
 
 In Flutter `AnimatedContainer` example, we see:
 
@@ -117,7 +117,7 @@ On.animation(
 ```
 
 - The `FlutterLogo` will rotate from 0 to 2 * 3.14 (one turn)
-- The `fromTween` exposes the current value of the angle. It may be used to animate from the current value to the next value. (See the example bellow)
+- The `fromTween` exposes the current value of the angle. It may be used to animate from the current value to the next value. (See the example below)
 
 > For rebuild performance use `Child`, `Child2` and `Child3` widget.
 
@@ -237,11 +237,15 @@ class MyStatefulWidget extends StatelessWidget {
 }
 ```
 
+This is the output of this example:
+
+![image](https://user-images.githubusercontent.com/38536986/116422545-c3686b00-a837-11eb-94d7-a1b934c3db2a.png)
+
 ## Use of Flutter's transition widgets
 
 You can use built-in flutter's `FooTransition` widget such as `PositionedTransition`, `AlignTransition` ..:
 
-The following example is the same example of `PositionedTransition` in flutter docs rewritten using states_rebuilder. ((Link here)[https://api.flutter.dev/flutter/widgets/PositionedTransition-class.html]).
+The following example is the same example of `PositionedTransition` in flutter docs rewritten using states_rebuilder. ([Link here](https://api.flutter.dev/flutter/widgets/PositionedTransition-class.html)).
 
 ```dart
  On.animation(

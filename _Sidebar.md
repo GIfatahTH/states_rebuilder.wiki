@@ -6,6 +6,7 @@
 - [RM.injectedAuth](injected_auth_api)
 - [RM.injectedTheme](injected_theme_api)
 - [RM.injectedI18N](injected_i18n_api)
+- [RM.injectAnimation](injected_animation_api)
 - [Widget-wise state (Overriding state)](state_widget_wise_api)
 - [Navigation, show dialogs and snackBars without BuildContext](navigation_dialog_scaffold_without_BuildContext_api)
 - [state persistance](state_persistance_api)

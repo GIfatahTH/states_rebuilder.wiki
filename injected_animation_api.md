@@ -11,7 +11,12 @@ final animation = RM.injectAnimation(
   //Required parameter
   duration: const Duration(seconds: 2),
   //Optional parameters
+  reverseDuration : const Duration(seconds: 1),
   curve: Curves.linear,
+  initialValue: 0.0,
+  lowerBound: 0.0,
+  upperBound: 1.0,
+  animationBehavior = AnimationBehavior.normal,
   repeats: 2,
   shouldReverseRepeats: true,
   endAnimationListener: (){
@@ -22,6 +27,8 @@ final animation = RM.injectAnimation(
 
 - You have to define the duration of the animation.
 - The default curve is `Curves.linear`.
+- `initialValue` is the initial value you want the `AnimationController` to start with.
+- `lowerBound`, `upperBound`, `animationBehavior` have similar meaning as in Flutter.
 - If you want the animation to repeat a certain number of times, you define the “repeats” argument.
 - If the animation is set to repeat, once the forward path is complete, it will go back to the beginning and start over.
 - If `shouldReverseRepeats` is set to true, the animation will repeat the cycle from start to end and reverse from end to start and so on.

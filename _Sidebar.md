@@ -8,6 +8,7 @@
 - [RM.injectedI18N](injected_i18n_api)
 - [RM.injectAnimation](injected_animation_api)
 - [RM.injectedTextEditing and RM.injectedForm](injected_text_editing_api)
+- [RM.injectedScrolling](injected_scrolling_api)
 - [Widget-wise state (Overriding state)](state_widget_wise_api)
 - [Navigation, show dialogs and snackBars without BuildContext](navigation_dialog_scaffold_without_BuildContext_api)
 - [state persistance](state_persistance_api)

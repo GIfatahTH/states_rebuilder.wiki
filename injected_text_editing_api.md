@@ -22,6 +22,9 @@ final password = RM.injectTextEditing(
   },
   autoValidate: true,
   autoDispose: true,
+  onTextEditing :(password){
+    //
+  }
 );
 ```
 - `text`,` selection` and `composing` used as in Flutter.

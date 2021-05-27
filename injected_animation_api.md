@@ -2,7 +2,17 @@ In Flutter, you can set animation either implicitly or explicitly. Implicit anim
 
 With states_rebuilder, you can set animation implicitly without any limitation or explicitly with practically no boilerplate. 
 
-## Injecting animation:
+# Table of Contents <!-- omit in toc --> 
+- [Injecting animation](#Injecting-animation)  
+- [Implicit animation](#Implicit-animation)  
+- [Explicit animation](#Explicit-animation)  
+- [Use of Flutter's transition widgets](#Use-of-Flutter's-transition-widgets) - [InjectedAnimation methods](#InjectedAnimation-methods) 
+  - [curvedAnimation](#curvedAnimation)  
+  - [triggerAnimation](#triggerAnimation)  
+   - [refresh](#refresh)  
+- [staggered Animation](#staggered-Animation)  
+
+## Injecting animation
 
 First we need to inject the animation:
 
@@ -11,14 +21,16 @@ final animation = RM.injectAnimation(
   //Required parameter
   duration: const Duration(seconds: 2),
   //Optional parameters
-  reverseDuration : const Duration(seconds: 1),
+  reverseDuration : null,
   curve: Curves.linear,
+  reverseCurve: null, 
   initialValue: 0.0,
   lowerBound: 0.0,
   upperBound: 1.0,
   animationBehavior = AnimationBehavior.normal,
   repeats: 2,
   shouldReverseRepeats: true,
+  shouldAutoStart: false,
   endAnimationListener: (){
     print('animation ends');
   }
@@ -27,16 +39,18 @@ final animation = RM.injectAnimation(
 
 - You have to define the duration of the animation.
 - The default curve is `Curves.linear`.
+- You can set another curve for the reverse animation using `reverseCurve`. If not defined or set to null, the `curve` parameter is used for both forward and backward animation.
+- `curve` and `reverseCurve` defined here are the default ones. You can override them for any value using `Animate.setCurve` and `Animate.setReverse` curve methods (see staggered animation below).
 - `initialValue` is the initial value you want the `AnimationController` to start with.
 - `lowerBound`, `upperBound`, `animationBehavior` have similar meaning as in Flutter.
 - If you want the animation to repeat a certain number of times, you define the “repeats” argument.
 - If the animation is set to repeat, once the forward path is complete, it will go back to the beginning and start over.
 - If `shouldReverseRepeats` is set to true, the animation will repeat the cycle from start to end and reverse from end to start and so on.
 - `endAnimationListener` is used to performed side effects once animation is finished.
-
+- If you use explicit animation, by default the animation does not start after first initialized. You can set `shouldAutoStart` to true if you want it to start automatically.
 > Animation is auto disposed once no longer used. So do not worry about disposing of it.
 
-## Implicit animation:
+## Implicit animation
 
 Let's reproduce the `AnimatedContainer` example in official Flutter docs.  ([link here](https://api.flutter.dev/flutter/widgets/AnimatedContainer-class.html)).
 
@@ -115,7 +129,7 @@ In explicit animation you have full control on how to parametrize your animation
 ```dart
 On.animation(
     (animate) => Transform.rotate(
-    angle: animate.formTween(
+    angle: animate.fromTween(
         (currentValue) => Tween(begin: 0, end: 2 * 3.14),
     )!,
     child: const FlutterLogo(size: 75),
@@ -200,7 +214,7 @@ class MyStatefulWidget extends StatelessWidget {
               children: [
                 On.animation(
                   (animate) => Transform.rotate(
-                    angle: animate.formTween(
+                    angle: animate.fromTween(
                       (currentValue) => Tween(
                         begin: currentValue ?? 0,
                         end: (currentValue ?? 0) + 2 * 3.14 / 60,
@@ -212,7 +226,7 @@ class MyStatefulWidget extends StatelessWidget {
                 ).listenTo(animation),
                 On.animation(
                   (animate) => Transform.rotate(
-                    angle: animate.formTween(
+                    angle: animate.fromTween(
                       (currentValue) => Tween(
                         begin: currentValue ?? 0,
                         end: (currentValue ?? 0) + 2 * 3.14 / 60 / 60,
@@ -224,7 +238,7 @@ class MyStatefulWidget extends StatelessWidget {
                 ).listenTo(animation),
                 On.animation(
                   (animate) => Transform.rotate(
-                    angle: animate.formTween(
+                    angle: animate.fromTween(
                       (currentValue) => Tween(
                         begin: currentValue ?? 0,
                         end: (currentValue ?? 0) + 2 * 3.14 / 60 / 60 / 60,
@@ -271,4 +285,247 @@ The following example is the same example of `PositionedTransition` in flutter d
      animation.triggerAnimation();
    },
  ),
+```
+## InjectedAnimation methods
+### curvedAnimation
+Get default animation with `Tween<double>(begin:0.0, end:1.0)` and with the defined curve,
+
+Used with Flutter's widgets that end with Transition (ex SlideTransition RotationTransition)
+### triggerAnimation
+Used to tart animation.
+
+If animation is completed (stopped at the end) then the animation is reversed, and if the animation is dismissed (stopped at the beginning) then the animation is forwarded.
+
+You can start animation conventionally using `controller!.forward` for example.
+
+It returns Future that resolves when the started animation ends.
+
+Update `On.animation` widgets listening the this animation
+
+Has similar effect as when the widget rebuilds to invoke implicit animation
+
+It returns Future that resolves when the started animation ends.
+### refresh
+
+## staggered Animation
+
+You can specify for each animate value, its onw `curve` and `reverseCurve` using `setCurve` and `setReverseCurve`.
+
+This is the same example as in [Flutter docs for staggered animation](https://flutter.dev/docs/development/ui/animations/staggered-animations):
+
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:states_rebuilder/states_rebuilder.dart';
+
+final animation = RM.injectAnimation(
+  duration: const Duration(milliseconds: 2000),
+  repeats: 2,
+  shouldReverseRepeats: true,
+);
+
+class StaggerDemo extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Staggered Animation'),
+      ),
+      body: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          animation.triggerAnimation();
+        },
+        child: Center(
+          child: Container(
+            width: 300.0,
+            height: 300.0,
+            decoration: BoxDecoration(
+              color: Colors.black.withOpacity(0.1),
+              border: Border.all(
+                color: Colors.black.withOpacity(0.5),
+              ),
+            ),
+            child: On.animation(
+              (animate) => Container(
+                padding: animate
+                    .setCurve(Interval(0.250, 0.375, curve: Curves.ease))
+                    .formTween(
+                      (_) => EdgeInsetsTween(
+                        begin: const EdgeInsets.only(bottom: 16.0),
+                        end: const EdgeInsets.only(bottom: 75.0),
+                      ),
+                    ),
+                alignment: Alignment.bottomCenter,
+                child: Opacity(
+                  opacity: animate
+                      .setCurve(Interval(0.0, 0.100, curve: Curves.ease))
+                      .formTween(
+                        (_) => Tween<double>(begin: 0.0, end: 1.0),
+                      )!,
+                  child: Container(
+                    width: animate
+                        .setCurve(Interval(0.125, 0.250, curve: Curves.ease))
+                        .formTween(
+                          (_) => Tween<double>(begin: 50.0, end: 150.0),
+                          'width',
+                        )!,
+                    height: animate
+                        .setCurve(Interval(0.250, 0.375, curve: Curves.ease))
+                        .formTween(
+                          (_) => Tween<double>(begin: 50.0, end: 150.0),
+                          'height',
+                        )!,
+                    decoration: BoxDecoration(
+                      color: animate
+                          .setCurve(Interval(0.500, 0.750, curve: Curves.ease))
+                          .formTween(
+                            (_) => ColorTween(
+                              begin: Colors.indigo[100],
+                              end: Colors.orange[400],
+                            ),
+                          ),
+                      border: Border.all(
+                        color: Colors.indigo[300]!,
+                        width: 3.0,
+                      ),
+                      borderRadius: animate
+                          .setCurve(Interval(0.375, 0.500, curve: Curves.ease))
+                          .formTween(
+                            (_) => BorderRadiusTween(
+                              begin: BorderRadius.circular(4.0),
+                              end: BorderRadius.circular(75.0),
+                            ),
+                          ),
+                    ),
+                  ),
+                ),
+              ),
+            ).listenTo(animation),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+void main() {
+  runApp(MaterialApp(home: StaggerDemo()));
+}
+```
+
+Even with implicit animation you stagger it.
+
+This is the same example rewritten using implicit animation:
+
+```dart
+
+import 'package:flutter/material.dart';
+import 'package:states_rebuilder/states_rebuilder.dart';
+
+final animation = RM.injectAnimation(
+  duration: const Duration(milliseconds: 2000),
+);
+bool isSelected = true;
+
+class StaggerDemo extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Staggered Animation'),
+      ),
+      body: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          isSelected = !isSelected;
+          animation.refresh();
+        },
+        child: Center(
+          child: Container(
+            width: 300.0,
+            height: 300.0,
+            decoration: BoxDecoration(
+              color: Colors.black.withOpacity(0.1),
+              border: Border.all(
+                color: Colors.black.withOpacity(0.5),
+              ),
+            ),
+            child: Container(
+              width: 300.0,
+              height: 300.0,
+              decoration: BoxDecoration(
+                color: Colors.black.withOpacity(0.1),
+                border: Border.all(
+                  color: Colors.black.withOpacity(0.5),
+                ),
+              ),
+              child: On.animation(
+                (animate) => Container(
+                  padding: animate
+                      .setCurve(
+                        Interval(0.250, 0.375, curve: Curves.ease),
+                      )
+                      .call(
+                        isSelected
+                            ? const EdgeInsets.only(bottom: 16.0)
+                            : const EdgeInsets.only(bottom: 75.0),
+                      ),
+                  alignment: Alignment.bottomCenter,
+                  child: Opacity(
+                    opacity: animate
+                        .setCurve(
+                          Interval(0.0, 0.800, curve: Curves.ease),
+                        )
+                        .call(isSelected ? 0.0 : 1.0)!,
+                    child: Container(
+                      width: animate
+                          .setCurve(
+                            Interval(0.125, 0.250, curve: Curves.ease),
+                          )
+                          .call(isSelected ? 50.0 : 150.0, 'width')!,
+                      height: animate
+                          .setCurve(
+                            Interval(0.250, 0.375, curve: Curves.ease),
+                          )
+                          .call(isSelected ? 50.0 : 150.0, 'hight')!,
+                      decoration: BoxDecoration(
+                        color: animate
+                            .setCurve(
+                              Interval(0.500, 0.750, curve: Curves.ease),
+                            )
+                            .call(
+                              isSelected
+                                  ? Colors.indigo[100]
+                                  : Colors.orange[400],
+                            ),
+                        border: Border.all(
+                          color: Colors.indigo[300]!,
+                          width: 3.0,
+                        ),
+                        borderRadius: animate
+                            .setCurve(
+                              Interval(0.375, 0.500, curve: Curves.ease),
+                            )
+                            .call(
+                              isSelected
+                                  ? BorderRadius.circular(4.0)
+                                  : BorderRadius.circular(75.0),
+                            ),
+                      ),
+                    ),
+                  ),
+                ),
+              ).listenTo(animation),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+void main() {
+  runApp(MaterialApp(home: StaggerDemo()));
+}
 ```

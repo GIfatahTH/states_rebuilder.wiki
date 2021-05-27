@@ -114,7 +114,7 @@ scroll.state = 1.0 // move the list to the end
 This is an example where we link the scrolling list to a `Slider`. Scrolling through the list will change the position of the `Slider` and changing the value of the` Slider` will scroll through the list.
 
 ```dart
-body: Column(
+   Column(
         children: <Widget>[
           On.scroll(
             (_) {

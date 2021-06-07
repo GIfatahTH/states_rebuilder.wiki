@@ -279,11 +279,7 @@ The following example is the same example of `PositionedTransition` in flutter d
      child: const Padding(padding: EdgeInsets.all(8), child: FlutterLogo()),
    ),
  ).listenTo(
-   animation,
-   onInitialized: () {
-     //
-     animation.triggerAnimation();
-   },
+   animation
  ),
 ```
 ## InjectedAnimation methods

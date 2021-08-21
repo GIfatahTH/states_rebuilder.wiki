@@ -1,4 +1,5 @@
-
+//OK
+# Table of Contents <!-- omit in toc --> 
 - [Refresh a Future or stream injected state](#Refresh-a-Future-or-stream-injected-state)
 - [Refresh with Flutter's RefreshIndicator](#Refresh-with-Flutter's-RefreshIndicator)
 - [Refresh a persisted state](#Refresh-a-persisted-state)
@@ -88,21 +89,20 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) {
     return RefreshIndicator(
       onRefresh: () => products.refresh(),
-      child: products.futureBuilder(
-        // show a CircularProgressIndicator for the first fetch of products
-        onWaiting: () => CircularProgressIndicator(),
-        onError: (err,refresh) => Text('error : $err'),
-        onData: (_) {
-          //Update listView after onRefresh call
-          return On.data(
-              () => ListView.builder(
-                itemCount: products.state.length,
-                itemBuilder: (context, index) {
-                  return Text(products.state[index]);
-                },
-              ),
-            ).listenTo(products);
-        },
+      child: OnReactive(
+        () => products.onOrElse(
+          // show a CircularProgressIndicator for the first fetch of products
+          onWaiting:
+              !products.isActive ? () => CircularProgressIndicator() : null,
+          orElse: (_) {
+            return ListView.builder(
+              itemCount: products.state.length,
+              itemBuilder: (context, index) {
+                return Text(products.state[index]);
+              },
+            );
+          },
+        ),
       ),
     );
   }

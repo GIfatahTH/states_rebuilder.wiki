@@ -1,3 +1,4 @@
+//OK
 In Flutter, you can set animation either implicitly or explicitly. Implicit animation is the easiest and most recommended. But the implicit animation is limited by the fact that you have to find a built-in widget that starts with the Animated prefix; AnimatedFoo (ex: `AnimatedContainer`, `AnimatedAlign`, ..). On the other side, with explicit animation, you have full control over your animation settings but it's a bit verbose to set..
 
 With states_rebuilder, you can set animation implicitly without any limitation or explicitly with practically no boilerplate. 
@@ -74,8 +75,9 @@ With `states_rebuilder` animation, we simply use the `Container` widget :
 
 ```dart
 Center(
-    child: On.animation(
-        (animate) => Container(
+    child: OnAnimationBuilder(
+        listenTo: animation,
+        builder: (animate) => Container(
             // Animate is a callable class
             width: animate.call(selected ? 200.0 : 100.0),
             height: animate(selected ? 100.0 : 200.0, 'height'),
@@ -83,11 +85,11 @@ Center(
             alignment: animate(selected ? Alignment.center : AlignmentDirectional.topCenter),
             child: const FlutterLogo(size: 75),
         ),
-    ).listenTo(animation),
+    ),
 ),
 ```
-- `On.animation` or `On.animation` is used to listen to the injected animation.
-- `On.animation` exposes the `animate` function.
+- `OnAnimationBuilder` is used to listen to the injected animation.
+- `the builder method exposes the `animate` function.
 - Using the exposed `animate` function, we set the animation start and end values.
 - As the width and height are the same type (double), we need to add a name to distinguish them.
 
@@ -95,28 +97,30 @@ Center(
 
 That's all, you are not limited to use a widget that starts with Animated prefix to use implicit animation.
 
-Note that you can use many `On.animation` for one injected animation.
+Note that you can use many `OnAnimationBuilder` for one injected animation.
 ex:
 
 
 ```dart
 Column(
     children: [
-      On.animation(
-        (animate) => Container(
+      OnAnimationBuilder(
+        listenTo: animation,
+        builder: (animate) => Container(
             width: animate.call(selected ? 200.0 : 100.0),
             height: animate(selected ? 100.0 : 200.0, 'height'),
             color: animate(selected ? Colors.red : Colors.blue),
             alignment: animate(selected ? Alignment.center : AlignmentDirectional.topCenter),
             child: const FlutterLogo(size: 75),
         ),
-      ).listenTo(animation),
-      On.animation(
-        (animate) => Transform.rotate(
+      ),
+      OnAnimationBuilder(
+        listenTo: animation,
+        builder: (animate) => Transform.rotate(
             angle: animate(selected ? 0 : 2 * 3.14)!,
             child: const FlutterLogo(size: 75),
         ),
-      ).listenTo(animation),
+      ),
     ]
 ),
 ```
@@ -127,14 +131,15 @@ In the example above, we implicitly rotated the `FlutterLogo` (it has no prebuil
 In explicit animation you have full control on how to parametrize your animation using tweens.
 
 ```dart
-On.animation(
-    (animate) => Transform.rotate(
-    angle: animate.fromTween(
-        (currentValue) => Tween(begin: 0, end: 2 * 3.14),
-    )!,
-    child: const FlutterLogo(size: 75),
+OnAnimationBuilder(
+    listenTo: animation,
+    builder: (animate) => Transform.rotate(
+        angle: animate.fromTween(
+            (currentValue) => Tween(begin: 0, end: 2 * 3.14),
+        )!,
+        child: const FlutterLogo(size: 75),
     ),
-).listenTo(animation),
+),
 ```
 
 - The `FlutterLogo` will rotate from 0 to 2 * 3.14 (one turn)
@@ -157,7 +162,7 @@ final animation = RM.injectAnimation(
       Timer.periodic(
         Duration(seconds: 1),
         (_) {
-          //rebuild the On.animation listeners, and recalculate the new implicit 
+          //rebuild the OnAnimationBuilder listeners, and recalculate the new implicit 
           //animation values
           animation.refresh();
         },
@@ -212,8 +217,9 @@ class MyStatefulWidget extends StatelessWidget {
             builder: (secondRod, minuteRod, hourRod) => Stack(
               alignment: Alignment.bottomCenter,
               children: [
-                On.animation(
-                  (animate) => Transform.rotate(
+                OnAnimationBuilder(
+                  listenTo: animation,
+                  builder: (animate) => Transform.rotate(
                     angle: animate.fromTween(
                       (currentValue) => Tween(
                         begin: currentValue ?? 0,
@@ -223,31 +229,33 @@ class MyStatefulWidget extends StatelessWidget {
                     alignment: Alignment.bottomCenter,
                     child: secondRod,
                   ),
-                ).listenTo(animation),
-                On.animation(
-                  (animate) => Transform.rotate(
-                    angle: animate.fromTween(
-                      (currentValue) => Tween(
-                        begin: currentValue ?? 0,
-                        end: (currentValue ?? 0) + 2 * 3.14 / 60 / 60,
-                      ),
-                    )!,
-                    alignment: Alignment.bottomCenter,
-                    child: minuteRod,
+                ),
+                OnAnimationBuilder(
+                    listenTo: animation,
+                    builder: (animate) => Transform.rotate(
+                      angle: animate.fromTween(
+                        (currentValue) => Tween(
+                          begin: currentValue ?? 0,
+                          end: (currentValue ?? 0) + 2 * 3.14 / 60 / 60,
+                        ),
+                      )!,
+                      alignment: Alignment.bottomCenter,
+                      child: minuteRod,
                   ),
-                ).listenTo(animation),
-                On.animation(
-                  (animate) => Transform.rotate(
-                    angle: animate.fromTween(
-                      (currentValue) => Tween(
-                        begin: currentValue ?? 0,
-                        end: (currentValue ?? 0) + 2 * 3.14 / 60 / 60 / 60,
-                      ),
-                    )!,
-                    alignment: Alignment.bottomCenter,
-                    child: hourRod,
+                ),
+                OnAnimationBuilder(
+                  listenTo: animation,
+                  builder: (animate) => Transform.rotate(
+                      angle: animate.fromTween(
+                        (currentValue) => Tween(
+                          begin: currentValue ?? 0,
+                          end: (currentValue ?? 0) + 2 * 3.14 / 60 / 60 / 60,
+                        ),
+                      )!,
+                      alignment: Alignment.bottomCenter,
+                      child: hourRod,
                   ),
-                ).listenTo(animation),
+                ),
               ],
             ),
           ),
@@ -269,8 +277,9 @@ You can use built-in flutter's `FooTransition` widget such as `PositionedTransit
 The following example is the same example of `PositionedTransition` in flutter docs rewritten using states_rebuilder. ([Link here](https://api.flutter.dev/flutter/widgets/PositionedTransition-class.html)).
 
 ```dart
- On.animation(
-   (_) => PositionedTransition(
+ OnAnimationBuilder(
+  listenTo: animation,
+  builder: (_) => PositionedTransition(
      rect: RelativeRectTween(
        begin: RelativeRect.fromSize( const Rect.fromLTWH(0, 0, smallLogo, smallLogo), biggest),
        end: RelativeRect.fromSize(Rect.fromLTWH(biggest.width - bigLogo,
@@ -278,8 +287,6 @@ The following example is the same example of `PositionedTransition` in flutter d
      ).animate(animation.curvedAnimation),
      child: const Padding(padding: EdgeInsets.all(8), child: FlutterLogo()),
    ),
- ).listenTo(
-   animation
  ),
 ```
 ## InjectedAnimation methods
@@ -296,7 +303,7 @@ You can start animation conventionally using `controller!.forward` for example.
 
 It returns Future that resolves when the started animation ends.
 
-Update `On.animation` widgets listening the this animation
+Update `OnAnimationBuilder` widgets listening the this animation
 
 Has similar effect as when the widget rebuilds to invoke implicit animation
 
@@ -342,62 +349,63 @@ class StaggerDemo extends StatelessWidget {
                 color: Colors.black.withOpacity(0.5),
               ),
             ),
-            child: On.animation(
-              (animate) => Container(
-                padding: animate
-                    .setCurve(Interval(0.250, 0.375, curve: Curves.ease))
-                    .formTween(
-                      (_) => EdgeInsetsTween(
-                        begin: const EdgeInsets.only(bottom: 16.0),
-                        end: const EdgeInsets.only(bottom: 75.0),
-                      ),
-                    ),
-                alignment: Alignment.bottomCenter,
-                child: Opacity(
-                  opacity: animate
-                      .setCurve(Interval(0.0, 0.100, curve: Curves.ease))
-                      .formTween(
-                        (_) => Tween<double>(begin: 0.0, end: 1.0),
-                      )!,
-                  child: Container(
-                    width: animate
-                        .setCurve(Interval(0.125, 0.250, curve: Curves.ease))
-                        .formTween(
-                          (_) => Tween<double>(begin: 50.0, end: 150.0),
-                          'width',
-                        )!,
-                    height: animate
+            child: OnAnimationBuilder(
+                listenTo: animation,
+                builder: (animate) => Container(
+                    padding: animate
                         .setCurve(Interval(0.250, 0.375, curve: Curves.ease))
                         .formTween(
-                          (_) => Tween<double>(begin: 50.0, end: 150.0),
-                          'height',
-                        )!,
-                    decoration: BoxDecoration(
-                      color: animate
-                          .setCurve(Interval(0.500, 0.750, curve: Curves.ease))
-                          .formTween(
-                            (_) => ColorTween(
-                              begin: Colors.indigo[100],
-                              end: Colors.orange[400],
-                            ),
+                          (_) => EdgeInsetsTween(
+                            begin: const EdgeInsets.only(bottom: 16.0),
+                            end: const EdgeInsets.only(bottom: 75.0),
                           ),
-                      border: Border.all(
-                        color: Colors.indigo[300]!,
-                        width: 3.0,
-                      ),
-                      borderRadius: animate
-                          .setCurve(Interval(0.375, 0.500, curve: Curves.ease))
+                        ),
+                    alignment: Alignment.bottomCenter,
+                    child: Opacity(
+                      opacity: animate
+                          .setCurve(Interval(0.0, 0.100, curve: Curves.ease))
                           .formTween(
-                            (_) => BorderRadiusTween(
-                              begin: BorderRadius.circular(4.0),
-                              end: BorderRadius.circular(75.0),
-                            ),
+                            (_) => Tween<double>(begin: 0.0, end: 1.0),
+                          )!,
+                      child: Container(
+                        width: animate
+                            .setCurve(Interval(0.125, 0.250, curve: Curves.ease))
+                            .formTween(
+                              (_) => Tween<double>(begin: 50.0, end: 150.0),
+                              'width',
+                            )!,
+                        height: animate
+                            .setCurve(Interval(0.250, 0.375, curve: Curves.ease))
+                            .formTween(
+                              (_) => Tween<double>(begin: 50.0, end: 150.0),
+                              'height',
+                            )!,
+                        decoration: BoxDecoration(
+                          color: animate
+                              .setCurve(Interval(0.500, 0.750, curve: Curves.ease))
+                              .formTween(
+                                (_) => ColorTween(
+                                  begin: Colors.indigo[100],
+                                  end: Colors.orange[400],
+                                ),
+                              ),
+                          border: Border.all(
+                            color: Colors.indigo[300]!,
+                            width: 3.0,
                           ),
-                    ),
+                          borderRadius: animate
+                              .setCurve(Interval(0.375, 0.500, curve: Curves.ease))
+                              .formTween(
+                                (_) => BorderRadiusTween(
+                                  begin: BorderRadius.circular(4.0),
+                                  end: BorderRadius.circular(75.0),
+                                ),
+                              ),
+                        ),
                   ),
                 ),
               ),
-            ).listenTo(animation),
+            ),
           ),
         ),
       ),
@@ -456,63 +464,64 @@ class StaggerDemo extends StatelessWidget {
                   color: Colors.black.withOpacity(0.5),
                 ),
               ),
-              child: On.animation(
-                (animate) => Container(
-                  padding: animate
-                      .setCurve(
-                        Interval(0.250, 0.375, curve: Curves.ease),
-                      )
-                      .call(
-                        isSelected
-                            ? const EdgeInsets.only(bottom: 16.0)
-                            : const EdgeInsets.only(bottom: 75.0),
-                      ),
-                  alignment: Alignment.bottomCenter,
-                  child: Opacity(
-                    opacity: animate
-                        .setCurve(
-                          Interval(0.0, 0.800, curve: Curves.ease),
-                        )
-                        .call(isSelected ? 0.0 : 1.0)!,
-                    child: Container(
-                      width: animate
-                          .setCurve(
-                            Interval(0.125, 0.250, curve: Curves.ease),
-                          )
-                          .call(isSelected ? 50.0 : 150.0, 'width')!,
-                      height: animate
+              child: OnAnimationBuilder(
+                  listenTo: animation,
+                  builder: (animate) => Container(
+                      padding: animate
                           .setCurve(
                             Interval(0.250, 0.375, curve: Curves.ease),
                           )
-                          .call(isSelected ? 50.0 : 150.0, 'hight')!,
-                      decoration: BoxDecoration(
-                        color: animate
+                          .call(
+                            isSelected
+                                ? const EdgeInsets.only(bottom: 16.0)
+                                : const EdgeInsets.only(bottom: 75.0),
+                          ),
+                      alignment: Alignment.bottomCenter,
+                      child: Opacity(
+                        opacity: animate
                             .setCurve(
-                              Interval(0.500, 0.750, curve: Curves.ease),
+                              Interval(0.0, 0.800, curve: Curves.ease),
                             )
-                            .call(
-                              isSelected
-                                  ? Colors.indigo[100]
-                                  : Colors.orange[400],
+                            .call(isSelected ? 0.0 : 1.0)!,
+                        child: Container(
+                          width: animate
+                              .setCurve(
+                                Interval(0.125, 0.250, curve: Curves.ease),
+                              )
+                              .call(isSelected ? 50.0 : 150.0, 'width')!,
+                          height: animate
+                              .setCurve(
+                                Interval(0.250, 0.375, curve: Curves.ease),
+                              )
+                              .call(isSelected ? 50.0 : 150.0, 'hight')!,
+                          decoration: BoxDecoration(
+                            color: animate
+                                .setCurve(
+                                  Interval(0.500, 0.750, curve: Curves.ease),
+                                )
+                                .call(
+                                  isSelected
+                                      ? Colors.indigo[100]
+                                      : Colors.orange[400],
+                                ),
+                            border: Border.all(
+                              color: Colors.indigo[300]!,
+                              width: 3.0,
                             ),
-                        border: Border.all(
-                          color: Colors.indigo[300]!,
-                          width: 3.0,
+                            borderRadius: animate
+                                .setCurve(
+                                  Interval(0.375, 0.500, curve: Curves.ease),
+                                )
+                                .call(
+                                  isSelected
+                                      ? BorderRadius.circular(4.0)
+                                      : BorderRadius.circular(75.0),
+                                ),
+                          ),
                         ),
-                        borderRadius: animate
-                            .setCurve(
-                              Interval(0.375, 0.500, curve: Curves.ease),
-                            )
-                            .call(
-                              isSelected
-                                  ? BorderRadius.circular(4.0)
-                                  : BorderRadius.circular(75.0),
-                            ),
                       ),
                     ),
-                  ),
-                ),
-              ).listenTo(animation),
+              ),
             ),
           ),
         ),

@@ -1,3 +1,4 @@
+//OK
 # Table of Contents <!-- omit in toc --> 
 - [**creator**](#creator) 
 - [**initialState**](#initialState) 
@@ -254,9 +255,9 @@ class App extends StatelessWidget {
     return MaterialApp(
       home: Scaffold(
         body: Center(
-          child: On(
+          child: OnReactive(
             () => Text(timer.state.toString()),
-          ).listenTo(timer),
+          ),
         ),
       ),
     );
@@ -284,14 +285,14 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       home: Scaffold(
-        body: On(
+        body: OnReactive(
           () => TextField(
             onChanged: (value) => email.state = value,
             decoration: InputDecoration(
               errorText: email.error?.message,
             ),
           ),
-        ).listenTo(email),
+        ),
       ),
     );
   }
@@ -377,16 +378,16 @@ The next step is to initialize the storage provider. In the main method:
 Now when injecting the state, we can set its storage setting using the `persist` parameter:
 ```dart
  final model = RM.inject<MyModel>(
- ()=>MyModel(),
- persist:() => PersistState(
- key: 'modelKey',
- toJson: (MyModel s) => s.toJson(),
- fromJson: (String json) => MyModel.fromJson(json),
- //Optionally, throttle the state persistance
- throttleDelay: 1000,
- //You can override the default storage provider
- persistStateProvider: AnotherPersistStateProvider()
- ),
+   ()=>MyModel(),
+   persist:() => PersistState(
+   key: 'modelKey',
+   toJson: (MyModel s) => s.toJson(),
+   fromJson: (String json) => MyModel.fromJson(json),
+   //Optionally, throttle the state persistance
+   throttleDelay: 1000,
+   //You can override the default storage provider
+   persistStateProvider: AnotherPersistStateProvider()
+   ),
  );
 ```
 

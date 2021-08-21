@@ -1,3 +1,4 @@
+//OK
 Practically, in any non-trivial application, we have to use at least one scrollable widget. `ScrollController` is used to gain full control over a Scrollable widget.
 
 Similar to `AnimationController` and `TextEditingController`, `ScrollController` has its own dedicated Injected state.
@@ -75,13 +76,14 @@ ListView(
 )
 ```
 
-In the widget tree, you can listen to the scrolling events and render the appropriate widget using `On.scroll` widget.
+In the widget tree, you can listen to the scrolling events and render the appropriate widget using `OnScrollBuilder` widget.
 
 Here, we manage to hide the `FloatingActionButton` while the user is scrolling and show it when the user stops scrolling:
 
 ```dart
-floatingActionButton: On.scroll(
-  (scroll) {
+floatingActionButton: OnScrollBuilder(
+  listenTo: scroll,
+  builder: (scroll) {
     if (scroll.isScrolling) {
       //While scrolling return an empty container
       return Container();
@@ -90,7 +92,7 @@ floatingActionButton: On.scroll(
       onPressed: () {},
     );
   },
-).listenTo(scroll),
+),
 ```
 ## InjectedScrolling getter and methods:
 - scroll.offset : get the current offset,
@@ -105,7 +107,7 @@ Setting the state of `InjectedScrolling` will move the list to the corresponding
 
 example:
 
-`` dart
+``` dart
 scroll.state = 0.0; // move the list to the start
 scroll.state = 0.5; // move the list to the middle
 scroll.state = 1.0 // move the list to the end
@@ -116,8 +118,9 @@ This is an example where we link the scrolling list to a `Slider`. Scrolling thr
 ```dart
    Column(
         children: <Widget>[
-          On.scroll(
-            (_) {
+          OnScrollBuilder(
+            listenTo: scroll,
+            builder: (_) {
               return Slider(
                 value: scroll.state,
                 onChanged: (val) {
@@ -125,7 +128,7 @@ This is an example where we link the scrolling list to a `Slider`. Scrolling thr
                 },
               );
             },
-          ).listenTo(scroll),
+          ),
           Expanded(
             child: ListView.builder(
               controller: scroll.controller,
@@ -181,8 +184,9 @@ class HomePage extends StatelessWidget {
       appBar: AppBar(
         title: Text("Let's Scroll"),
       ),
-      floatingActionButton: On.animation(
-        (_) => FadeTransition(
+      floatingActionButton: OnAnimationBuilder(
+        listenTo: hideFabAnimaController,
+        builder: (_) => FadeTransition(
           opacity: hideFabAnimController.curvedAnimation,
           child: ScaleTransition(
             scale: hideFabAnimController.curvedAnimation,
@@ -192,7 +196,7 @@ class HomePage extends StatelessWidget {
             ),
           ),
         ),
-      ).listenTo(hideFabAnimController),
+      ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       body: ListView(
         controller: scroll.controller,

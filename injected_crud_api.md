@@ -1,3 +1,4 @@
+//OK
 Retrieving, submitting, or deleting data from a backend service or local database is a common task in all non-trivial applications. Often the extracted data is organized into tables and records and follows the pair (List of something - something). For example:
 * (Products - Product),
 * (Todos - Todo),
@@ -42,7 +43,7 @@ In such a situation, we are interested in four operations:
   - [**call(context)**](#call(context))
   - [**of(context)**](#of(context))
   - [**reInherited**](#reInherited)
-- [**On.crud**](#On.crud)
+- [**OnCRUDBuilder**](#OnCRUDBuilder)
 - [**Get the repository**](#Get-the-repository)   
   - [**getRepoAs**](#getRepoAs)   
 - [**Testing and injectCRUDMock**](#Testing-and-injectCRUDMock)   
@@ -439,7 +440,8 @@ Key is required here because we are dealing with a list of widgets with a simila
 Example:
 ```dart
 Widget build(BuildContext context) {
-  return On.data(()=>  ListView.builder(
+  return OnReactive(
+       ()=>  ListView.builder(
           itemCount: products.state.length,
           itemBuilder: (context, index) {
             //Put InheritedWidget here that holds the item state
@@ -450,7 +452,7 @@ Widget build(BuildContext context) {
             );
           },
         );
-  ).listenTo(products);
+  );
 ```
 In the ListBuilder, we used the `inherited` method to display the` ItemWidget`. This has huge advantages:
 
@@ -501,17 +503,18 @@ RM.navigate.to(
 )
 ```
 
-## On.crud
+## OnCRUDBuilder
 As the CREATE, UPDATE, DELETE functions can be performed optimistically, the user will not notice anything. Looks like he's dealing with a simple sync list of items.
 
-If we want to show the user that something is happening in the background, we can use the `On.crud` listener.
+If we want to show the user that something is happening in the background, we can use the `OnCRUDBuilder` widget.
 
 ```dart
-On.crud<T>({
-  required T Function()? onWaiting, 
-  required T Function(dynamic err, void Function refresh)? onError, 
-  required T Function(dynamic) onResult
-  }).listen(products)
+OnCRUDBuilder<T>(
+  listenTo: products,
+  onWaiting: ()=> Text('onWaiting'),
+  onError: (err, refreshErr)=> Text('onError'),
+  onResult: (result)=> Text('onResult'),
+)
 ```
 - onWaiting: while the database is querying. 
 - onError: if the query ends with an error. IT exposes a refresher to reinvoke the async call that caused the error.

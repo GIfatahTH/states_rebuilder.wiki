@@ -1,4 +1,4 @@
-
+//OK
 With `states_rebuilder`, you can perform side effects that require a `BuildContext` without being forced to be in the widget tree.
 
 # Table of Contents <!-- omit in toc --> 

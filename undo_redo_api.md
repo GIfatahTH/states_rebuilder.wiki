@@ -1,3 +1,4 @@
+//OK
 To activate the undo and redo of an immutable state, we define the history stack length using the `undoStackLength` parameter when injecting the state.
 
 ```dart
@@ -27,7 +28,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return Directionality(
       textDirection: TextDirection.ltr,
-      child: counter.rebuilder(() {
+      child: OnReactive(() {
         return Text('${counter.state}');
       }),
     );

@@ -1,3 +1,4 @@
+//OK
 It is very easy to dynamically switch the theme of your app. states_rebuilder offers a very simple API to handle app theming.
 
 # Table of Contents <!-- omit in toc --> 

@@ -43,6 +43,26 @@ Widget On<Widget>((){ }).listenTo<T>(
   }
 )
 ```
+From version 4.4.0 OnBuilder widget is introduced to replace `On<Widget>((){ }).listenTo`.
+
+```dart
+//Extension on `On` object
+Widget OnBuilder(
+    listenTo: injected,
+    onBuilder: On((){ })),
+    sideEffects: SideEffects(
+        On<void>? onSetState, 
+        On<void>? onAfterBuild, 
+        void Function()? initState, 
+        void Function()? dispose, 
+    )
+    bool Function(SnapState<T>?)? shouldRebuild, 
+    Object? Function()? watch, 
+    Key? key,
+)
+```
+
+The `On<Widget>((){ }).listenTo` may be deprecated in further releases.
 
 ### On((){ })
 It is the part that will render in the widget tree. `On` class has many named constructor that allows fro better control on when to rebuild the widget.

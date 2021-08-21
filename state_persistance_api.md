@@ -1,3 +1,4 @@
+//OK
 With states_rebuilder, you can persist some of the app’s state to localStorage and restore it when the application is restarted.
 
 To set states_rebuilder to store state, follow these steps:

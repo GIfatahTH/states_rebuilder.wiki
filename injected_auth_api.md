@@ -1,3 +1,4 @@
+//OK
 Authentication and authorization are yet other common tasks that states_rebuilder encapsulates to hide their implementation details and expose a clean and simple API to handle sign up, sign in, sign out, auto-sign in with a cached user, or auto sign out when a token has expired.
 
 # Table of Contents <!-- omit in toc --> 
@@ -10,7 +11,7 @@ Authentication and authorization are yet other common tasks that states_rebuilde
   - [onUnsigned](#onUnsigned)  
   - [autoSignOut](#autoSignOut)  
   - [persist](#persist)  
-- [On.auth](#On.auth)
+- [OnAuthBuilder](#OnauthBuilder)
 - [signUp](#signUp)  
   - [param](#param)  
   - [onAuthenticated](#onAuthenticated)  
@@ -309,10 +310,10 @@ final user = RM.injectAuth<User, UserParam>(
 );
 ```
 
-## On.auth
+## OnAuthBuilder
 To listen to the InjectedAuth state use `On.Auth`
 
-`On.auth` listens to the [InjectedAuth] and waits until the authentication ends.
+`OnAuthBuilder` listens to the [InjectedAuth] and waits until the authentication ends.
 
 `onInitialWaiting` is called once when the auth state is initialized.
 
@@ -326,18 +327,16 @@ To listen to the InjectedAuth state use `On.Auth`
 By default, the switch between the onSinged and the onUnsigned pages is a simple widget replacement. To use the navigation page transition animation, set [userRouteNavigation] to true. In this case, you need to set the [RM.navigate.navigatorKey].
 
 ```dart
-On.auth(
+OnAuthBuilder(
+    listenTo: user,
     onInitialWaiting: ()=> Text('Waiting  on initial..')
     onWaiting: ()=> Text('Waiting..'),
     onUnsigned: ()=> AuthPage(),
     onSigned: ()=> HomeUserPage(),
-).listenTo(
-    user,
     useRouteNavigation: false,
     dispose: (){},
     onSetState: On((){}),
     key: Key(),
-  }
 );
 ```
 

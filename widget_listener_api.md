@@ -14,6 +14,7 @@
     - [sideEffects](#sideeffects)
 - [streamBuilder](#streamBuilder)
 
+<<<<<<< HEAD
 ## ReactiveStatelessWidget and OnReactive
 
 The simplest way to listen to an injected state and rebuild a part of the widget tree, is to use `ReactiveStatelessWidget` instead of `StatelessWidget`.
@@ -37,6 +38,75 @@ class MyApp extends StatelessWidget {
     );
   }
 }
+=======
+## listenTo
+* NOTE: The `On<Widget>((){ }).listenTo` may be deprecated in further releases. Please consider to use new `OnBuilder()`.
+
+```dart
+//Extension on `On` object
+Widget On<Widget>((){ }).listenTo<T>(
+    Injected<T> inject, {
+    On<void>? onSetState, 
+    On<void>? onAfterBuild, 
+    void Function()? initState, 
+    void Function()? dispose, 
+    void Function(_StateBuilder<T>)? didUpdateWidget, 
+    bool Function(SnapState<T>?)? shouldRebuild, 
+    Object? Function()? watch, 
+    Key? key
+  }
+)
+```
+From version 4.4.0, a new `OnBuilder` widget is introduced to replace `On<Widget>((){ }).listenTo`, in order to get a better development experience and performance.
+
+```dart
+//Extension on `On` object
+Widget OnBuilder(
+    listenTo: injected,
+    onBuilder: On((){ })),
+    sideEffects: SideEffects(
+        On<void>? onSetState, 
+        On<void>? onAfterBuild, 
+        void Function()? initState, 
+        void Function()? dispose, 
+    )
+    bool Function(SnapState<T>?)? shouldRebuild, 
+    Object? Function()? watch, 
+    Key? key,
+)
+```
+
+
+### On((){ })
+It is the part that will render in the widget tree. `On` class has many named constructor that allows for better control on when to rebuild the widget.
+```dart
+final model = RM.inject(()=> Model());
+
+// in the widget tree.
+
+//On() constructor: the widget is rebuilt for each notification regardless its state status
+On(()=> MyWidget()).listenTo(model);
+
+
+//On.data() constructor: the widget is rebuild only if notification has `hasData` state status
+On.data(()=> MyWidget()).listenTo(model);
+
+
+//On.waiting() constructor: the widget is rebuild only if notification has `isWaiting` or `hasData` state status
+On.waiting(()=> MyWidget()).listenTo(model);
+
+//On.error() constructor: the widget is rebuild only if notification has `hasError` or `hasData` state status
+On.error((err, refresh)=> MyWidget()).listenTo(model);
+
+
+//On.all() constructor: for each state status there is a corresponding widget to render
+On.all(
+    onIdle: ()=> Text('Idle'),
+    onWaiting: ()=> Text('Waiting..'),
+    onError: (err, refresh) => Text('Error'),
+    onData: ()=> MyWidget(),
+).listenTo(model);
+>>>>>>> af94ca72fafa7fb51f17566a6142a5fc35a4bb9c
 
 //We use ReactiveStatelessWidget
 class MyHomePage extends ReactiveStatelessWidget {
@@ -45,9 +115,34 @@ class MyHomePage extends ReactiveStatelessWidget {
 
   static final _counter = 0.inj();
 
+<<<<<<< HEAD
   static void _incrementCounter() {
     _counter.state++;
   }
+=======
+//This widget subscribe to the `stateAsync` of the injected model.
+//This is a one-time subscription of the onWaiting and onError and 
+//ongoing subscription of onData
+On.future<F>(
+    onWaiting: ()=> Text('Waiting..'),
+    onError: (error, refresher) => Text('Error'),//Future can be reinvoked
+    onData: (data)=> MyWidget(),
+).listenTo(model);
+```
+
+# Definition of Parameters:
+### onSetState
+Use for side effects to be called after notification and just before widget rebuild. It take an `On` object.
+```dart
+On(
+ ()=> MyWidget()
+).listenTo(
+   model,
+   onSetState: On.error(
+       (err)=> //show snack bar or navigate to an other page
+   )
+);
+>>>>>>> af94ca72fafa7fb51f17566a6142a5fc35a4bb9c
 
   @override
   Widget build(BuildContext context) {
@@ -291,15 +386,21 @@ The future parameter is optional.
 - If the future is not given and the state is injected using `RM.injectFuture`, that the future will be the injected future.
 - If the future is not given and the state is not injected using `RM.injectFuture` it will throw an `ArgumentError`
 ### onWaiting
-The callback to be invoked if the future is waiting. If set to null, the `onData` will be called instead.
+The callback is to be invoked if the future is waiting. If set to null, the `onData` will be called instead.
 ### onError
-The callback to be invoked if the future ends with an error. If set to null, the `onData` will be called instead.
+The callback is to be invoked if the future ends with an error. If set to null, the `onData` will be called instead.
 ### onData
-The callback to be invoked if the future ends with data.
+The callback is to be invoked if the future ends with data.
 ### dispose
+<<<<<<< HEAD
 The callback to be involved when the widget is removed from the widget tree.
 ### sideEffects
 Used for side effects. It takes an `SideEffects` object.
+=======
+The callback is to be involved when the widget is removed from the widget tree.
+### onSetState
+Used for side effects. It takes an `On` object.
+>>>>>>> af94ca72fafa7fb51f17566a6142a5fc35a4bb9c
 
 ## streamBuilder
 ```dart

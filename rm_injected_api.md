@@ -13,6 +13,7 @@
 - [**isLazy**](#isLazy) 
 - [**debugPrintWhenNotifiedPreMessage**](#debugPrintWhenNotifiedPreMessage)
 
+# Overview of APIs: 
 ```dart
 Injected<T> RM.inject<T>(
     T Function() creator, {
@@ -105,7 +106,7 @@ final counter = 0.inj();
 final switcher = false.inj();
 final model = Model().inj<Model>();
 ```
-# Parameters Definition: 
+# Definition of Parameters: 
 ## creator
 The **`creator`** parameter is a callback the is used to create the injected state. When `refresh` method is invoked on the injected state, the `creator` callback is re-executed to define the new state.
 

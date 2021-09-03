@@ -27,6 +27,7 @@
 
 
 ## listenTo
+* It's deprecated soon.
 
 ```dart
 //Extension on `On` object
@@ -43,7 +44,7 @@ Widget On<Widget>((){ }).listenTo<T>(
   }
 )
 ```
-From version 4.4.0 OnBuilder widget is introduced to replace `On<Widget>((){ }).listenTo`.
+From version 4.4.0, a new `OnBuilder` widget is introduced to replace `On<Widget>((){ }).listenTo`, in order to get a better development experience and performance.
 
 ```dart
 //Extension on `On` object
@@ -65,13 +66,13 @@ Widget OnBuilder(
 The `On<Widget>((){ }).listenTo` may be deprecated in further releases.
 
 ### On((){ })
-It is the part that will render in the widget tree. `On` class has many named constructor that allows fro better control on when to rebuild the widget.
+It is the part that will render in the widget tree. `On` class has many named constructor that allows for better control on when to rebuild the widget.
 ```dart
 final model = RM.inject(()=> Model());
 
 // in the widget tree.
 
-//On() constructor: the widget is rebuild for each notification regardless the its state status
+//On() constructor: the widget is rebuilt for each notification regardless its state status
 On(()=> MyWidget()).listenTo(model);
 
 
@@ -117,6 +118,8 @@ On.future<F>(
     onData: (data)=> MyWidget(),
 ).listenTo(model);
 ```
+
+# Definition of Parameters:
 ### onSetState
 Use for side effects to be called after notification and just before widget rebuild. It take an `On` object.
 ```dart
@@ -400,13 +403,13 @@ The future parameter is optional.
 - If the future is not given and the state is injected using `RM.injectFuture`, that the future will be the injected future.
 - If the future is not given and the state is not injected using `RM.injectFuture` it will throw an `ArgumentError`
 ### onWaiting
-The callback to be invoked if the future is waiting. If set to null, the `onData` will be called instead.
+The callback is to be invoked if the future is waiting. If set to null, the `onData` will be called instead.
 ### onError
-The callback to be invoked if the future ends with an error. If set to null, the `onData` will be called instead.
+The callback is to be invoked if the future ends with an error. If set to null, the `onData` will be called instead.
 ### onData
-The callback to be invoked if the future ends with data.
+The callback is to be invoked if the future ends with data.
 ### dispose
-The callback to be involved when the widget is removed from the widget tree.
+The callback is to be involved when the widget is removed from the widget tree.
 ### onSetState
 Used for side effects. It takes an `On` object.
 

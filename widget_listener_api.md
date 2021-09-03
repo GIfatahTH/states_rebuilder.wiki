@@ -27,7 +27,7 @@
 
 
 ## listenTo
-* It's deprecated soon.
+* NOTE: The `On<Widget>((){ }).listenTo` may be deprecated in further releases. Please consider to use new `OnBuilder()`.
 
 ```dart
 //Extension on `On` object
@@ -63,7 +63,6 @@ Widget OnBuilder(
 )
 ```
 
-The `On<Widget>((){ }).listenTo` may be deprecated in further releases.
 
 ### On((){ })
 It is the part that will render in the widget tree. `On` class has many named constructor that allows for better control on when to rebuild the widget.

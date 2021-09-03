@@ -11,7 +11,9 @@
 - [**skipWaiting**](#skipWaiting) 
 - [**context**](#context)
 
-To mutate the state of an injected state, we can:
+# Overview:
+
+To mutate the state of an `RM.injected`, we can:
 * For immutable state:
 ```dart
 model.state = newState;
@@ -27,6 +29,29 @@ model.state = !model.state;
 model.setState(
     (T state) => ....,
 );
+```
+### Use Case:
+* Basic:
+```dart
+ElevatedButton(
+  child: const Text('🏎️ Counter1 ++'),
+  onPressed: () => model.setState((s)=> s++)),
+),
+
+```
+* Dealing with Async future:
+```dart
+// Add the await before setState, so that onWaiting status will triger widget rebulder 
+ElevatedButton(
+  child: const Text('🏎️ Counter1 ++'),
+  onPressed: () async => await model.setState((s)=> fetchToUpdateState())),
+),
+// It's equal to:
+  onPressed: () async => await model.state = fetchToUpdateState(), 
+
+// Methods can return stream, future, or simply sync objects,
+// states_rebuilder treats them equally
+
 ```
 
 After the state is mutated, state listeners are notified to rebuild.
@@ -50,8 +75,7 @@ Future<T?> setState(
 )
 ```
 
-
-
+# Definition of Parameters:
 ## state mutation callback (fn)
 The positional parameter is a callback that will be invoked to mutate the state. It exposes the current state. It can have ant type of return including Future and Stream.
 

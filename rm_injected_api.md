@@ -105,10 +105,11 @@ final counter = 0.inj();
 final switcher = false.inj();
 final model = Model().inj<Model>();
 ```
-
+# Parameters Definition: 
 ## creator
 The **`creator`** parameter is a callback the is used to create the injected state. When `refresh` method is invoked on the injected state, the `creator` callback is re-executed to define the new state.
-The `creator` callback is called lazily, that is, it will not be invoked at the time of the instantiating of the Injected state, but it will be called the first time the state is used.(see `isLazy` parameter below).
+
+The `creator` callback is called lazily, that is, it will not be invoked at the time of the instantiating of the Injected state, but it will be called the first time the state is used. (see `isLazy` parameter [below](#isLazy)).
 
 ## initialState
 Because of the null safety, the state can not be null. For this reason, the initial state before calling the `creator` is inferred by the library as follows 

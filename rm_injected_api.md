@@ -1,4 +1,3 @@
-//OK
 # Table of Contents <!-- omit in toc --> 
 - [**creator**](#creator) 
 - [**initialState**](#initialState) 

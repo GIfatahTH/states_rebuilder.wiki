@@ -1,4 +1,3 @@
-//OK
 Practically, in any non-trivial application, we have to use at least one scrollable widget. `ScrollController` is used to gain full control over a Scrollable widget.
 
 Similar to `AnimationController` and `TextEditingController`, `ScrollController` has its own dedicated Injected state.

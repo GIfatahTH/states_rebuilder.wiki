@@ -1,4 +1,3 @@
-//OK
 Authentication and authorization are yet other common tasks that states_rebuilder encapsulates to hide their implementation details and expose a clean and simple API to handle sign up, sign in, sign out, auto-sign in with a cached user, or auto sign out when a token has expired.
 
 # Table of Contents <!-- omit in toc --> 

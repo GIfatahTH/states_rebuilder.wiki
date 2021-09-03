@@ -1,4 +1,3 @@
-//OK
 Retrieving, submitting, or deleting data from a backend service or local database is a common task in all non-trivial applications. Often the extracted data is organized into tables and records and follows the pair (List of something - something). For example:
 * (Products - Product),
 * (Todos - Todo),

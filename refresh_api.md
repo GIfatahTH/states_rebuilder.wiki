@@ -1,4 +1,3 @@
-//OK
 # Table of Contents <!-- omit in toc --> 
 - [Refresh a Future or stream injected state](#Refresh-a-Future-or-stream-injected-state)
 - [Refresh with Flutter's RefreshIndicator](#Refresh-with-Flutter's-RefreshIndicator)

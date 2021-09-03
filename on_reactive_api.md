@@ -1,4 +1,3 @@
-//OK
 `OnReactive` widget is a widget used to rebuild a part of the widget tree in response to state change.
 
 `OnReactive` implicitly subscribes to injected ReactiveModels based on the getter `ReactiveModel.state` called during rebuild.

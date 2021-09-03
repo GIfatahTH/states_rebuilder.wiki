@@ -1,4 +1,3 @@
-//OK
 Fetching a list of items from a backend service, parsing each item To a Widget, displaying it, and performing CRUD operations is a common task in the life of a programmer.
 
 Items are of the same `Widget` type and `state` type, so getting the right state of an item will depend on its position in the widget tree; (The `state` is scoped). Speaking of the position in the widget tree, we implicitly refer to `BuildContext` which contains information about the position of a widget in the widget tree. Likewise, getting the state using `BuildContext` is exactly what `InheritedWidget` is designed for.

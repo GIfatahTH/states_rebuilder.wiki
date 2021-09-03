@@ -1,4 +1,3 @@
-//OK
 In Flutter, you can set animation either implicitly or explicitly. Implicit animation is the easiest and most recommended. But the implicit animation is limited by the fact that you have to find a built-in widget that starts with the Animated prefix; AnimatedFoo (ex: `AnimatedContainer`, `AnimatedAlign`, ..). On the other side, with explicit animation, you have full control over your animation settings but it's a bit verbose to set..
 
 With states_rebuilder, you can set animation implicitly without any limitation or explicitly with practically no boilerplate. 

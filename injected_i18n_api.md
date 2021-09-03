@@ -1,4 +1,3 @@
-//OK
 Hello world, hola mondo, boujour le monde and مرحبا بالعالم .
 
 With `RM.injectI18N`, app internationalization has never been easier.

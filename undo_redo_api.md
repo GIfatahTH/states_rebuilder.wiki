@@ -1,4 +1,3 @@
-//OK
 To activate the undo and redo of an immutable state, we define the history stack length using the `undoStackLength` parameter when injecting the state.
 
 ```dart

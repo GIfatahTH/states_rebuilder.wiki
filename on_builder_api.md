@@ -1,4 +1,3 @@
-//OK
 With `ObBuilder` you can explicitly listen to one or many injected state.
 
 ```dart
@@ -8,8 +7,8 @@ OnBuilder(
     builder: () => Text('${counter.state}'),
     sideEffect: SideEffect(
         initState: () => print('initState'),
-        onSetState: On(() => print('onSetState')),
-        onAfterBuild: On(() => print('onAfterBuild')),
+        onSetState: (snapState) => print('onSetState'),
+        onAfterBuild: () => print('onAfterBuild'),
         dispose: () => print('dispose'),
     ),
     shouldRebuild: (oldSnap, newSnap) {
@@ -53,8 +52,8 @@ OnBuilder.all(
         onData: (data) => Text(myState.state.toString()), // Will be invoked if all states have data.
         sideEffect: SideEffect(
             initState: () => print('initState'),
-            onSetState: On(() => print('onSetState')),
-            onAfterBuild: On(() => print('onAfterBuild')),
+            onSetState: (snapState) => print('onSetState'),
+            onAfterBuild: () => print('onAfterBuild'),
             dispose: () => print('dispose'),
         ),
 
@@ -128,7 +127,8 @@ OnBuilder<T>.data(
 )
 ```
 
-`OnBuilder` is equivalent to `On( ... ).listenTo(..)` widget:
+
+`OnBuilder` is equivalent to `On( ... ).listenTo(..)` widget as in version 4.0.0:
 ```dart
 OnBuilder.all(
     listenTo: counter,

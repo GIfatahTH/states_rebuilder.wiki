@@ -297,15 +297,9 @@ The callback is to be invoked if the future ends with an error. If set to null, 
 ### onData
 The callback is to be invoked if the future ends with data.
 ### dispose
-<<<<<<< HEAD
 The callback to be involved when the widget is removed from the widget tree.
 ### sideEffects
 Used for side effects. It takes an `SideEffects` object.
-=======
-The callback is to be involved when the widget is removed from the widget tree.
-### onSetState
-Used for side effects. It takes an `On` object.
->>>>>>> af94ca72fafa7fb51f17566a6142a5fc35a4bb9c
 
 ## streamBuilder
 ```dart

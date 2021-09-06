@@ -224,7 +224,7 @@ Child(
   (child) => On(
       () => Colum(
           children: [
-              Text('model.state'), // This part will rebuild
+              Text('model.state'), // 👍🏻  Only this part will rebuild
               child, // This part will not rebuild
           ],
       ),

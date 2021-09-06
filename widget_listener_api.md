@@ -14,7 +14,15 @@
     - [sideEffects](#sideeffects)
 - [streamBuilder](#streamBuilder)
 
-## ReactiveStatelessWidget and OnReactive
+## Option of State subscription and Reactive Builders
+There are <span style="color:#20a844">**two ways**</span> to for get your widget rebuilds by state:
+| Widget Builders | Style                       | Link                                 |
+| --------------- | --------------------------- | ------------------------------------ |
+| `OnReactive`    | 👩🏻‍💻 By default                | [Finish him!](#reactivestatelesswidget)   |
+| `OnBuilder`     | 👨🏻‍🚒 Strictly to target widget | [Get Over Here!](#onbuilder) |
+
+
+## ReactiveStatelessWidget
 
 The simplest way to listen to an injected state and rebuild a part of the widget tree, is to use `ReactiveStatelessWidget` instead of `StatelessWidget`.
 

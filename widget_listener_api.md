@@ -85,30 +85,30 @@ class MyHomePage extends ReactiveStatelessWidget {
     );
   }
 
-  //Hooks you can override to trigger side effects.
+  // Hooks you can override to trigger side effects.
   @override
   void didMountWidget() {
-    ///Called when the widget is first inserted in the widget tree
+    /// Called when the widget is first inserted in the widget tree
   }
   @override
   void didUnmountWidget() {
-    ///Called when the widget is  removed from the widget tree
+    /// Called when the widget is  removed from the widget tree
   }
   @override
   void didNotifyWidget(SnapState<dynamic> snap) {
-    ///Called when the widget is notified to rebuild, it exposes the SnapState of
-    ///the state that emits the notification
+    /// Called when the widget is notified to rebuild, it exposes the SnapState of
+    /// the state that emits the notification
   }
   @override
   bool shouldRebuildWidget(
       SnapState<dynamic> oldSnap, SnapState<dynamic> currentSnap) {
-    ///Condition on when to rebuild the widget, it exposes the old and the new
-    ///SnapState of the the state that emits the notification.
+    /// Condition on when to rebuild the widget, it exposes the old and the new
+    /// SnapState of the the state that emits the notification.
     return true;
   }
   @override
   void didAddObserverForDebug(List<InjectedBaseState> observers) {
-    ///Called in debug mode only when an state is added to the list of listeners
+    /// Called in debug mode only when an state is added to the list of listeners
   }
 }
 ```
@@ -118,7 +118,7 @@ Any injected state when consumed, will look up the widget tree for the nearest `
 Notice in the above example, that the hole Scaffold will rebuild. To limit the rebuild to the Text widget only we can simply use `OnReactive` widget.
 
 ```dart
-//We use StatelessWidget
+// We use StatelessWidget
 class MyHomePage extends StatelessWidget {
   MyHomePage({Key? key, required this.title}) : super(key: key);
   final String title;
@@ -142,7 +142,7 @@ class MyHomePage extends StatelessWidget {
             Text(
               'You have pushed the button this many times:',
             ),
-            //We use OnReactive to limit the rebuild to this Text Widget
+            // We use OnReactive to limit the rebuild to this Text Widget
             OnReactive(
               () => Text(
                 '${_counter.state}',
@@ -194,7 +194,7 @@ class MyHomePage extends StatelessWidget {
             Text(
               'You have pushed the button this many times:',
             ),
-            //Use of OnBuilder
+            // Use of OnBuilder
             OnBuilder(
               listenTo: _counter,
               builder: () => Text(
@@ -217,7 +217,7 @@ class MyHomePage extends StatelessWidget {
 [See more details on OnBuilder api](on_builder_api)
 
 ## Child
-Child widget is used in combination of other listener widgets to control the part of sub widget tree to rebuild.
+Child widget is used in combination with other listener widgets to control the part of the sub-widget tree to rebuild.
 
 ```dart
 Child(
@@ -225,7 +225,7 @@ Child(
       () => Colum(
           children: [
               Text('model.state'), // This part will rebuild
-              child, //This part will not rebuild
+              child, // This part will not rebuild
           ],
       ),
   ).listenTo(model),
@@ -253,18 +253,18 @@ It is important to notice that it listens to a future from the injected state an
 ```dart
 final model = RM.injectFuture(()async=> ...);
 
-//1- First widget
-// listen using futureBuilder
-//listen to the future of the state
+// 1. First widget
+//  listen using futureBuilder
+//  listen to the future of the state
 model.futureBuilder(
     onWaiting: ()=> ..,
     onError: (error)=> ..
     onData: (data)=>...
 )
 
-//2- Second widget
-//Listen using listenTo
-//Listen to the state
+// 2. Second widget
+//  listen using listenTo
+//  listen to the state
 OnBuilder.all(
     listenTo: model, 
     onWaiting: ()=> ..,
@@ -280,10 +280,10 @@ For example, if we call the `refresh` method:
 ```dart
 model.refresh();
 
-//The first widget (futureBuilder) will not be affected
+// The first widget (futureBuilder) will not be affected
 
-//But the second widget (listen) will display a waiting widget 
-//then a data or error widget
+// But the second widget (listen) will display the waiting widget (e.g. Indicator)
+// then a data or error widget
 ```
 In `futureBuilder`, onWaiting an `onError` are required but can be null. If any of the is set to null, the `onData` will be called instead.
 ```dart
@@ -292,7 +292,7 @@ model.futureBuilder(
     onError: null// Here on error is null
     onData: (data)=>...
 )
-// when the future ends will error, the `onData` will be invoked
+// When the future ends will error, the `onData` will be invoked
 ```
 ### future
 The future parameter is optional. 
@@ -305,9 +305,9 @@ The callback is to be invoked if the future ends with an error. If set to null, 
 ### onData
 The callback is to be invoked if the future ends with data.
 ### dispose
-The callback to be involved when the widget is removed from the widget tree.
+The callback is to be involved when the widget is removed from the widget tree.
 ### sideEffects
-Used for side effects. It takes an `SideEffects` object.
+Used for side effects. It takes a `SideEffects` object.
 
 ## streamBuilder
 ```dart

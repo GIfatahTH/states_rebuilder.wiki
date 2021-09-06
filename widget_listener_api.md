@@ -288,9 +288,9 @@ model.refresh();
 In `futureBuilder`, onWaiting an `onError` are required but can be null. If any of the is set to null, the `onData` will be called instead.
 ```dart
 model.futureBuilder(
-    onWaiting: ()=> ..,
-    onError: null// Here on error is null
-    onData: (data)=>...
+    onWaiting: ()=> ...,
+    onError: null, // Here on error is null, will take onData instead.
+    onData: (data)=> ...,
 )
 // When the future ends will error, the `onData` will be invoked
 ```

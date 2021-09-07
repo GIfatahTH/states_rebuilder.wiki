@@ -46,7 +46,7 @@ ElevatedButton(
   onPressed: () async => await model.setState((s)=> fetchToUpdateState())),
 ),
 // It's equal to:
-  onPressed: () async => await model.state = fetchToUpdateState(), 
+  onPressed: () async => model.state = await fetchToUpdateState(), 
 
 // Methods can return stream, future, or simply sync objects,
 // states_rebuilder treats them equally

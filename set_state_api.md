@@ -40,16 +40,17 @@ ElevatedButton(
 ```
 * Dealing with Async future:
 ```dart
-// Add the await before setState, so that onWaiting status will triger widget rebulder 
+// setState from future, it'll notify the Builders to rebuild into a `onWaiting` widget
+// then finally it's `onData` or `onError`.
 ElevatedButton(
   child: const Text('🏎️ Counter1 ++'),
-  onPressed: () async => await model.setState((s)=> fetchToUpdateState())),
+  onPressed: () => model.setState((s)=> fetchToUpdateState())),
 ),
 // It's equal to:
-  onPressed: () async => model.state = await fetchToUpdateState(), 
+  onPressed: () => model.state = await fetchToUpdateState(), 
 
 // Methods can return stream, future, or simply sync objects,
-// states_rebuilder treats them equally
+// states_rebuilder treats them all equally.
 
 ```
 

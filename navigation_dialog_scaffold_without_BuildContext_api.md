@@ -20,6 +20,8 @@ MaterialApp(
 ..
 )
 ```
+##### 🔎  Example in [here](https://github.com/GIfatahTH/states_rebuilder/blob/master/examples/ex_008_clean_architecture_firebase_login/lib/main.dart).
+<Br />
 
 For named navigation it is recommended to use the `onGenerateRoute` of the `MaterialApp` and delegate it to states_rebuilder :
 

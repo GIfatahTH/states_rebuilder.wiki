@@ -233,21 +233,22 @@ In state_states_rebuilder to be able to display them outside the widget tree wit
 This can be done either:
 
 ```dart
-     onPressed: (){
-      RM.scaffold.context= context;
-      RM.scaffold.showBottomSheet(...);
-     }
+    onPressed: () {
+       RM.scaffold.context= context;
+       RM.scaffold.showBottomSheet(...);
+    }
 ```
 Or 
 
 ```dart
-    onPressed: (){
-    modelRM.setState(
-      (s)=> doSomeThing(),
-      context: context,
-      onData: (_,__){
-        RM.scaffold.showBottomSheet(...);
-      )
+    onPressed: () {
+      modelRM.setState(
+        (s)=> doSomeThing(),
+        context: context,
+        onData: (_,__) {
+          RM.scaffold.showBottomSheet(...);
+        },
+      ),
     }
   }
 ```
@@ -258,7 +259,7 @@ Since `SnackBars`, for example, depend on `ScaffoldState` and aren't pushed to t
 
 To distinguish them from Dialogs and to emphasize that they need a Scaffold-related `BuildContext`, we use `RM.scaffold` instead of `RM.navigate`.
 
-1- Show a persistent bottom sheet:
+1- Show a persistent bottom-sheet:
 ```dart
  RM.scaffold.showBottomSheet(BottomSheetWidget());//Flutter: Scaffold.of(context).showBottomSheet
 ```
@@ -271,7 +272,7 @@ To distinguish them from Dialogs and to emphasize that they need a Scaffold-rela
  RM.scaffold.openDrawer();//Flutter: Scaffold.of(context).openDrawer
 ```
 
-4- Open a end drawer:
+4- Open a drawer:
 ```dart
  RM.scaffold.openEndDrawer();//Flutter: Scaffold.of(context).openEndDrawer
 ```
@@ -301,11 +302,11 @@ In the latter case (named routing), you can use the `transitionBuilder` paramete
       onGenerateRoute: RM.navigate.onGenerateRoute(
         {
           '/': (_) => HomePage('Home'),
-          'page1': (param) => Route1(param as String),
-          'Route2': (param) => Route2(param as int),
+          'page1' : (param) => Route1(param as String),
+          'route2': (param) => Route2(param as int),
         },
-        //Optional argument
-        transitionsBuilder:  RM.transitions.bottomToUP();//uses the default flutter param
+        // (Optional) with argument
+        transitionsBuilder:  RM.transitions.bottomToUP(); // uses the default flutter param
       ),
     );
 ```
@@ -316,15 +317,15 @@ You can set the tween, the curve, and the duration of the position and opacity a
 
 ```dart
 RM.navigate.transitionsBuilder = RM.transitions.bottomToUP(
-    //Default: Duration(milliseconds: 300)
+    // Default: Duration(milliseconds: 300)
     duration: Duration(milliseconds: 500), 
-    //Default: Tween<Offset>( begin: const Offset(0.0, 0.25), end: Offset.zero)
+    // Default: Tween<Offset>( begin: const Offset(0.0, 0.25), end: Offset.zero)
     positionTween: Tween<Offset>( begin: const Offset(0.0, 1), end: Offset.zero),
-    //Default:  Curves.fastOutSlowIn;
+    // Default:  Curves.fastOutSlowIn
     positionCurve : Curves.bounceInOut,
-    //Default: Tween<double>(begin: 0.0, end: 1.0)
+    // Default: Tween<double>(begin: 0.0, end: 1.0)
     opacityTween: Tween<double>(begin: 0.0, end: 1.0),
-    //Curves.easeIn
+    // Curves.easeIn
     opacityCurve : Curves.easeOut,
   );
 ```
@@ -338,37 +339,33 @@ RM.transitions.leftToRight();
 RM.transitions.rightToLeft();
 ```
 
-If your animation cannot be done with one of the four predefined animations, you can define your own using `transitionsBuilder` or` pageRouteBuilder` for full options
+If your animation **cannot be done** with one of the four predefined animations, you can define your own using `transitionsBuilder` or` pageRouteBuilder` for full options.
 
 Example of `transitionBuilder`:
 ```dart
 void main(){
 
-    RM.navigate.transitionsBuilder =
-      (context, animation, secondaryAnimation, child) {
-    final positionTween = Tween<Offset>(
-      begin: const Offset(0.25, 0),
-      end: Offset.zero,
-    );
-    final opacityTween = Tween<double>(begin: 0.0, end: 1.0);
-    final Animation<Offset> _positionAnimation = animation.drive(
-      positionTween.chain(
-        CurveTween(curve: Curves.fastOutSlowIn),
-      ),
-    );
-    final Animation<double> _opacityAnimation = animation.drive(
-      opacityTween.chain(
-        CurveTween(curve: Curves.easeIn),
-      ),
-    );
+    RM.navigate.transitionsBuilder = (context, animation, secondaryAnimation, child) {
+      final positionTween = Tween<Offset>(begin: const Offset(0.25, 0), end: Offset.zero);
+      final opacityTween = Tween<double>(begin: 0.0, end: 1.0);
+      final Animation<Offset> _positionAnimation = animation.drive(
+        positionTween.chain(
+          CurveTween(curve: Curves.fastOutSlowIn),
+        ),
+      );
+      final Animation<double> _opacityAnimation = animation.drive(
+        opacityTween.chain(
+          CurveTween(curve: Curves.easeIn),
+        ),
+      );
 
-    return SlideTransition(
-      position: _positionAnimation,
-      child: FadeTransition(
-        opacity: _opacityAnimation,
-        child: child,
-      ),
-    );
+      return SlideTransition(
+        position: _positionAnimation,
+        child: FadeTransition(
+          opacity: _opacityAnimation,
+          child: child,
+        ),
+      );
   };
 
   runApp(MyApp());
@@ -430,9 +427,9 @@ return MaterialApp(
                   final pathParams = data.pathParams;
                   final arguments = data.arguments;
 
-                  //OR
-                  //Inside a child widget of AuthorWidget :
-                  //
+                  // OR
+                  // Inside a child widget of AuthorWidget
+
                   //context.routeQueryParams;
                   //context.routePathParams;
                   //context.routeArguments;
@@ -459,7 +456,7 @@ RM.navigate.to('postDetails'); // =>  renders PostDetailsWidget(),
 RM.navigate.to('postDetails', queryParams : {'postId': '1'}); // =>  renders PostDetailsWidget(),
 ```
 
-`RouteWidget` has `builder` parameters. it allows to insert widgets above the route.
+`RouteWidget` has `builder` parameters. it allows inserting widgets above the route.
 
 
 ```dart
@@ -468,12 +465,12 @@ return MaterialApp(
     onGenerateRoute: RM.navigate.onGenerateRoute({
       '/dashboard': (_) => RouteWidget(
           builder: (Widget child) {
-            //child is the route output
-            //
-            //Instead you can set the entry point where router will display
-            //using context.routeWidget
+            // `child` is the route output
+
+            // Instead you can set the entry point where router will display
+            // using context.routeWidget
             return DashboardPage(child: child);
-          } ,
+          },
           routes: {
             '/': (_) => OverviewWidget(),
             newUsers: (_) => RouteWidget(
@@ -501,7 +498,7 @@ return MaterialApp(
       '/dashboard': (_) => RouteWidget(
           builder: (Widget child) {
             return DashboardPage(child: child);
-          } ,
+          },
           routes: {
             '/': (_) => OverviewWidget(),
             newUsers: (_) => RouteWidget(
@@ -513,7 +510,7 @@ return MaterialApp(
                 ),
             sales: (_) => SalesWidget(),
           },
-          //The default custom animation.
+          // The default custom animation.
           transitionsBuilder: RM.transitions.leftToRight(),
 
         ),
@@ -535,6 +532,6 @@ return MaterialApp(
   );
 ```
 
-If you push the profile route with a valid user object the `Profile` page will be rendered, in the opposite case a `Login` page is displayed instead.
+If you push the profile route with a valid user object the `Profile` page will be rendered, in the opposite case, a `Login` page is displayed instead.
 
 

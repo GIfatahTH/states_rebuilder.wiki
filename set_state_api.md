@@ -34,9 +34,15 @@ model.setState(
 ```dart
 ElevatedButton(
   child: const Text('🏎️ Counter1 ++'),
-  onPressed: () => model.setState((s)=> s++)),
+  onPressed: () => model.setState((s)=> s++),
 ),
 
+// Mutation of inside the state, such as map
+final mapModel = {}.inj<String, String>();
+// ....
+ onPressed: () => mapModel.setState((s) {
+      s['key'] = newValue;  // It'll trigger to rebuild.
+ }),
 ```
 * Dealing with Async future:
 ```dart
@@ -44,7 +50,7 @@ ElevatedButton(
 // then finally it's `onData` or `onError`.
 ElevatedButton(
   child: const Text('🏎️ Counter1 ++'),
-  onPressed: () => model.setState((s)=> fetchToUpdateState())),
+  onPressed: () => model.setState((s)=> fetchToUpdateState()),
 ),
 // It's equal to:
   onPressed: () => model.state = await fetchToUpdateState(), 

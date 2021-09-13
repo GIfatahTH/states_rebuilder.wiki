@@ -1,5 +1,5 @@
 # Table of Contents <!-- omit in toc --> 
-- [**state mutation callback (fn)**](#state-mutation-callback-(fn)) 
+- [**state mutation callback (fn)**](#state-mutation-callback-fn) 
 - [**onSetState**](#onSetState) 
 - [**onRebuildState**](#onRebuildState) 
 - [**onData and onError**](#onData-and-onError) 

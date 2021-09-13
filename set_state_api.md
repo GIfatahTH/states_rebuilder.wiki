@@ -37,14 +37,25 @@ ElevatedButton(
   onPressed: () => model.setState((s)=> s++),
 ),
 
-// Mutation of inside the state, such as map
+// NOTE: Mutation for part of the state, such as map, class object
 final mapModel = {}.inj<String, String>();
-// ....
- onPressed: () => mapModel.setState((s) {
-      s['key'] = newValue;  // It'll trigger to rebuild.
- }),
-```
-* Dealing with Async future:
+final classModel = User(name: 'Joe Bryden').inj<User>();
+
+//👍 DO
+mapModel.setState((s) { s['key'] = newValue; });
+classModel.setState((s) { s.name = 'Joe Biden' });
+//⛔ DON'T
+mapModel.setState((s) => s['key'] = newValue);
+classModel.setState((s) => s.name = 'Joe... B');
+
+``` 
+###### Why `⛔ DON'T`? Regarding this [issues](https://github.com/GIfatahTH/states_rebuilder/issues/198#issuecomment-861481080).
+
+<Br />
+
+* Dealing with Async future / stream:
+>Methods can return stream, future, or simply sync objects,
+>states_rebuilder treats them all equally.
 ```dart
 // setState from future, it'll notify the Builders to rebuild into a `onWaiting` widget
 // then finally it's `onData` or `onError`.
@@ -54,9 +65,6 @@ ElevatedButton(
 ),
 // It's equal to:
   onPressed: () => model.state = await fetchToUpdateState(), 
-
-// Methods can return stream, future, or simply sync objects,
-// states_rebuilder treats them all equally.
 
 ```
 

@@ -15,7 +15,7 @@ In order for states_rebuilder to navigate and display dialogs without a `BuildCo
 
 ```dart
 MaterialApp(
-  //set the navigator key
+  // Set a navigator key at the root
   navigatorKey: RM.navigate.navigatorKey,
 ..
 )
@@ -39,23 +39,24 @@ For named navigation it is recommended to use the `onGenerateRoute` of the `Mate
                   }
             ),
           '/page3/:userId': (RouteData data) {
-            //
             final queryParams = data.queryParams;
             final pathParams = data.pathParams;
             final arguments = data.arguments;
-            //If we push the route like this:
-            //RM.navigate.toNamed(/page3/10, queryParams: {'postID': '1' }, arguments: 'Arguments'),
+
+            // If we push the route like this:
+            // RM.navigate.toNamed(/page3/10, queryParams:
+            //{'postID': '1' }, arguments: 'Arguments'),
             //
-            //The URL will look like this:
+            // The URL will look like this: 
+            //`page3/10?poseID=1`
             //
-            ///page3/10?poseID=1
-            //we get:
-            //data.queryParams == {'postID': '1' };
-            //data.pathParams == {'userId': '10' };
-            //data.arguments == 'Arguments';
-            //
-            //OR
-            //Inside a child widget of Page3 :
+            // Then, we get:
+            //data.queryParams == {'postID': '1'};
+            //data.pathParams  == {'userId': '10'};
+            //data.arguments   == 'Arguments';
+           
+            // OR
+            // Inside a child widget of Page3 :
             //
             //context.routeQueryParams;
             //context.routePathParams;
@@ -63,7 +64,7 @@ For named navigation it is recommended to use the `onGenerateRoute` of the `Mate
             Page3(routeData.queryParams);
           },
         },
-        //Optional argument
+        // Optional argument
         unknownRoute: Scaffold(
             appBar: AppBar(),
             body: Center(
@@ -87,26 +88,26 @@ states_rebuilder follows the naming convention as in Flutter SDK, with one minor
 
 1- push a route:
 ```dart
- RM.navigate.to(NextPage()); //Flutter: push
+ RM.navigate.to(NextPage()); // Flutter: push
 ```
 You can specify a name to the route  (e.g., "/settings"). It will be used with `backUntil`, `toAndRemoveUntil`, `toAndRemoveUntil`, and `toNamedAndRemoveUntil`.
 ```dart
  RM.navigate.to(NextPage(), name: '/routeName');
 
  // calling backUntil:
-RM.navigate.backUntil('/routeName'); //Flutter: popUntil
+RM.navigate.backUntil('/routeName'); // Flutter: popUntil
 ```
 
 2- push a named route:
 ```dart
- RM.navigate.toName('route-name'); //Flutter: pushNamed
+ RM.navigate.toName('route-name'); // Flutter: pushNamed
 ```
  
  You can add query parameters :
 
 ```dart
  RM.navigate.toName('/route-name' , queryParams: { 'id', '1' }); 
- //The url will looks like this: route-name?id=1
+ // The url will looks like this: route-name?id=1
 ```
 To get the queryParams you can use the exposed [RouteData]
 ```dart
@@ -132,41 +133,41 @@ To get the queryParams in a child widget of the route use:
 ```
 3- push a route and replace the current one:
 ```dart
- RM.navigate.toReplacement(NextPage()); //Flutter: pushReplacement
+ RM.navigate.toReplacement(NextPage()); // Flutter: pushReplacement
 ```
-It has a `name` argument similar to `to` method.
+It has a `name` argument similar to `.to()` method.
 4- push a route and replace the current one:
 ```dart
- RM.navigate.toReplacementNamed('route-name'); //Flutter: pushReplacementNamed
+ RM.navigate.toReplacementNamed('route-name'); // Flutter: pushReplacementNamed
 ```
-5- push a route and remove util the route of the given name:
+5- push a route and remove until the route of the given name:
 ```dart
- RM.navigate.toAndRemoveUntil(NextPage(), 'previous-route-name'); //Flutter: pushAndRemoveUntil
+ RM.navigate.toAndRemoveUntil(NextPage(), 'previous-route-name'); // Flutter: pushAndRemoveUntil
  //
  // if 'route-name' is omitted, all previous routes are removed
- RM.navigate.toAndRemoveUntil(NextPage());  //The route stack contains only NextPage.
+ RM.navigate.toAndRemoveUntil(NextPage());  // The route stack contains only NextPage.
 ```
-It has a `name` argument similar to `to` method.
+It has a `name` argument similar to `.to()` method.
 
 6- push named route and remove util the route of the given name:
 ```dart
- RM.navigate.toNamedAndRemoveUntil('route-name', 'previous-route-name'); //Flutter: pushNamedAndRemoveUntil
+ RM.navigate.toNamedAndRemoveUntil('route-name', 'previous-route-name'); // Flutter: pushNamedAndRemoveUntil
  //
  // if 'route-name' is omitted, all previous routes are removed
- RM.navigate.toNamedAndRemoveUntil(NextPage());//The route stack contains only NextPage.
+ RM.navigate.toNamedAndRemoveUntil(NextPage()); // The route stack contains only NextPage.
 ```
 7- pop a route:
 ```dart
- RM.navigate.back();//Flutter: pop
+ RM.navigate.back(); // Flutter: pop
 ```
 
 8- pop all routes until we reach a previous route name:
 ```dart
- RM.navigate.backUntil(''previous-route-name''); //Flutter: popUntil
+ RM.navigate.backUntil(''previous-route-name''); // Flutter: popUntil
 ```
 9- pop the current route and push to a named route:
 ```dart
- RM.navigate.backAndToNamed(''previous-route-name''); //Flutter: popAndPushNamed
+ RM.navigate.backAndToNamed(''previous-route-name''); // Flutter: popAndPushNamed
 ```
 10- For any other navigation option, you can use the navigatorState exposed by states_rebuilder:
 example:
@@ -198,22 +199,22 @@ So states_rebuilder follows the naming convention as in Flutter SDK, with the ch
 
 1- Show a material dialog:
 ```dart
- RM.navigate.toDialog(DialogWidget());//Flutter: showDialog
+ RM.navigate.toDialog(DialogWidget()); // Flutter: showDialog
 ```
 
 2- Show a cupertino dialog:
 ```dart
- RM.navigate.toCupertinoDialog(CupertinoDialogWidget());//Flutter: showCupertinoDialog
+ RM.navigate.toCupertinoDialog(CupertinoDialogWidget()); // Flutter: showCupertinoDialog
 ```
 
-3- Show a cupertino dialog:
+3- Show a Cupertino dialog:
 ```dart
- RM.navigate.toBottomSheet(BottomSheetWidget());//Flutter: showModalBottomSheet
+ RM.navigate.toBottomSheet(BottomSheetWidget()); // Flutter: showModalBottomSheet
 ```
 
-4- Show a cupertino dialog:
+4- Show a Cupertino dialog:
 ```dart
- RM.navigate.toCupertinoModalPopup(CupertinoModalPopupWidget());//Flutter: showCupertinoModalPopup
+ RM.navigate.toCupertinoModalPopup(CupertinoModalPopupWidget()); // Flutter: showCupertinoModalPopup
 ```
 5- For all other dialogs, menus, bottom sheets, not mentioned here, you can use is as defined by flutter using `RM.context`:
 example:
@@ -261,20 +262,20 @@ To distinguish them from Dialogs and to emphasize that they need a Scaffold-rela
 
 1- Show a persistent bottom-sheet:
 ```dart
- RM.scaffold.showBottomSheet(BottomSheetWidget());//Flutter: Scaffold.of(context).showBottomSheet
+ RM.scaffold.showBottomSheet(BottomSheetWidget()); // Flutter: Scaffold.of(context).showBottomSheet
 ```
-2- Show a snackBar:
+2- Show a snackbar:
 ```dart
- RM.scaffold.showSnackBar(SnackBarWidget());//Flutter: Scaffold.of(context).showSnackBar
+ RM.scaffold.showSnackBar(SnackBarWidget()); // Flutter: Scaffold.of(context).showSnackBar
 ```
 3- Open a drawer:
 ```dart
- RM.scaffold.openDrawer();//Flutter: Scaffold.of(context).openDrawer
+ RM.scaffold.openDrawer(); // Flutter: Scaffold.of(context).openDrawer
 ```
 
 4- Open a drawer:
 ```dart
- RM.scaffold.openEndDrawer();//Flutter: Scaffold.of(context).openEndDrawer
+ RM.scaffold.openEndDrawer(); // Flutter: Scaffold.of(context).openEndDrawer
 ```
 5- For anything, not mentioned here, you can use the scaffoldState exposed by states_rebuilder.
 
@@ -286,7 +287,7 @@ states_rebuilder offers four predefined page transition animations.
 
 ```dart
 main(){
-  //In the main app and before runApp method:
+  // In the main app and before runApp method:
   RM.navigate.transitionsBuilder = RM.transitions.bottomToUP();
 
   runApp(MyApp());
@@ -433,8 +434,8 @@ return MaterialApp(
                   //context.routeQueryParams;
                   //context.routePathParams;
                   //context.routeArguments;
-                  return  AuthorWidget();
 
+                  return  AuthorWidget();
               },
               '/postDetails': (_) => PostDetailsWidget(),
             },

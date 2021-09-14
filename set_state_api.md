@@ -64,7 +64,7 @@ ElevatedButton(
   onPressed: () => model.setState((s)=> fetchToUpdateState()),
 ),
 // It's equal to:
-  onPressed: () => model.state = await fetchToUpdateState(), 
+  onPressed: () async => model.state = await fetchToUpdateState(), 
 
 ```
 

@@ -222,7 +222,7 @@ Child widget is used in combination with other listener widgets to control the p
 ```dart
 Child(
   (child) => On(
-      () => Colum(
+      () => Column(
           children: [
               Text('model.state'), // 👍🏻  Only this part will rebuild
               child, // This part will not rebuild

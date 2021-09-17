@@ -110,8 +110,8 @@ If it is not defined and the model is not primitive, it will throw and `Argument
 
 ```dart
 void main() async {
-
-  //Pass the IPersistStore you created to  states_rebuilder and wait for it to initialize.
+  WidgetsFlutterBinding.ensureInitialized();
+  // Pass the IPersistStore you created to states_rebuilder and wait for it to initialize.
   await RM.persistanceInitializer(SharedPreferencesImp());
   runApp(MyApp());
 }

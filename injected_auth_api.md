@@ -6,9 +6,10 @@ Authentication and authorization are yet other common tasks that states_rebuilde
   - [repository](#repository)  
   - [unsignedUser](#unsignedUser)  
   - [param](#param)  
+  - [autoRefreshTokenOrSignOut](#autoRefreshTokenOrSignOut)  
+  - [onAuthStream](#onAuthStream)  
   - [onSigned](#onSigned)  
   - [onUnsigned](#onUnsigned)  
-  - [autoSignOut](#autoSignOut)  
   - [persist](#persist)  
 - [On.auth](#On.auth)
 - [signUp](#signUp)  
@@ -18,38 +19,41 @@ Authentication and authorization are yet other common tasks that states_rebuilde
 - [signIn](#signIn)  
 - [signOut](#signOut)  
   - [onSignOut](#onSignOut)  
+- [refreshToken](#refreshToken)  
 - [Get the repository](#Get-the-repository)  
 - [Testing and injectAuthMock](#Testing-and-injectAuthMock)  
-
-
-
 
 ## IAuth interface:
 
 Similar to `RM.injectCRUD`, you need to implement the` IAuth` interface.
 
 ```dart
-class AuthRepository implements IAuth<User, UserParam> {
+class AuthRepository implements IAuth<User?, UserParam> {
   @override
   Future<void> init() {
     // Initialize pluggings
   }
 
   @override
-  Future<User> signUp(UserParam? param) async {
+  Future<User?> signUp(UserParam? param) async {
     // Sign app
     //You can call many signing up provider here.
     //use param to distinguish them
   }
 
   @override
-  Future<User> signIn(UserParam? param) {
+  Future<User?> signIn(UserParam? param) {
     // sign in
   }
 
   @override
   Future<void> signOut(UserParam? param) {
     // Sign out
+  }
+  
+  @override
+  Future<User?> refreshToken(User? currentUser) {
+    // Refresh token logic
   }
 
   @override
@@ -89,7 +93,7 @@ enum SignIn {
 enum SignUp { withEmailAndPassword }
 
 
-class UserRepository implements IAuth<User, UserParam> {
+class UserRepository implements IAuth<User?, UserParam> {
   final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
   final GoogleSignIn _googleSignIn = GoogleSignIn();
 
@@ -97,7 +101,7 @@ class UserRepository implements IAuth<User, UserParam> {
   Future<void> init() async {}
 
   @override
-  Future<User> signUp(UserParam param) {
+  Future<User?> signUp(UserParam param) {
     switch (param.signUp) {
       case SignUp.withEmailAndPassword:
         return _createUserWithEmailAndPassword(
@@ -110,7 +114,7 @@ class UserRepository implements IAuth<User, UserParam> {
   }
 
   @override
-  Future<User> signIn(UserParam param) {
+  Future<User?> signIn(UserParam param) {
     switch (param.signIn) {
       case SignIn.anonymously:
         return _signInAnonymously();
@@ -139,11 +143,16 @@ class UserRepository implements IAuth<User, UserParam> {
   }
 
   @override
+  Future<User?>? refreshUser(User? currentUser) async {
+    //Firebase sdk handle token refresh
+  }
+
+  @override
   void dispose() {
     // TODO: implement dispose
   }
 
-  Future<User> _signInWithEmailAndPassword(
+  Future<User?> _signInWithEmailAndPassword(
     String email,
     String password,
   ) async {
@@ -167,7 +176,7 @@ class UserRepository implements IAuth<User, UserParam> {
     }
   }
 
-  Future<User> _createUserWithEmailAndPassword(
+  Future<User?> _createUserWithEmailAndPassword(
     String email,
     String password,
   ) async {
@@ -194,11 +203,7 @@ class UserRepository implements IAuth<User, UserParam> {
     .
     .
     .
-
-
 }
-
-
 ```
 </details>
 
@@ -210,21 +215,20 @@ suppose our `InjectedAuth` state is named `user`.
 ```dart
 InjectedAuth<T, P> user =  RM.injectAuth<T, P>(
     IAuth<T, P> Function() repository, {
-    required T unsignedUser,
+    T? unsignedUser,
     P Function()? param,
+    Duration Function(T user)? autoRefreshTokenOrSignOut,
+    FutureOr<Stream<T>> Function(IAuth<T, P> repo)? onAuthStream,
+    PersistState<T> Function()? persist,
+    //
     void Function(T s)? onSigned,
     void Function()? onUnsigned,
-    Duration Function(T auth)? autoSignOut,
-    PersistState<T> Function()? persist,
-    //Similar to other Injected
-    SnapState<T> Function(MiddleSnapSate<T> ) middleSnapState,
-    void Function(T s)? onInitialized,
-    void Function(T s)? onDisposed,
-    On<void>? onSetState,
-    DependsOn<T>? dependsOn,
-    int undoStackLength = 0,
-    bool autoDisposeWhenNotUsed = false,
+    SnapState<T>? Function(SnapState<T> currentSnap, SnapState<T> nextSnap)?
+        stateInterceptor,
+    SideEffects<T>? sideEffects,
+    //
     String? debugPrintWhenNotifiedPreMessage,
+    String Function(T?)? toDebugString,
   })
 ```
 
@@ -232,7 +236,7 @@ InjectedAuth<T, P> user =  RM.injectAuth<T, P>(
 This is the repository that implements the `IAuth` interface.
 
 ## unsignedUser
-This is the `unsignedUser` object. It is used internally in the decision logic of the library. Usually, the `UnsignedUser` extends your User class.
+This is the `unsignedUser` object. It is used internally in the decision logic of the library. Usually, the `UnsignedUser` is null or extends your User class.
 
 example:
 ```dart
@@ -248,33 +252,30 @@ class UnsignedUser extends User{}
 ### param:
 This is the default param. It is used to parametrize the query that is sent to the backend to authenticate. It may be used to switch between many authentication providers. `signUp`, `signIn`, and `signOut` methods may override it. (See later).
 
-### onSigned:
-Hook to be invoked when the user is signed in or up. It exposes the current user. This is the right place to navigate to the home or user page. This `onSigned` is considered as the default callback when the user is signed. It can be overridden when calling `signIn` and `signUp` methods (See later).
+### autoRefreshTokenOrSignOut
+A callback that exposes the signed user and returns a duration. A timer is set to the return duration, and when the timer ends, the user refreshes the token or sign out.
 
-### onUnsigned:
-Hook to be invoked when the user is signed out. This is the right place to navigate to the auth page.
+The duration can be obtained from the exposed user token.
 
-example:
+
 ```dart
-final user = RM.injectAuth(
-  () => UserRepository(),
-  unsignedUser: UnSignedUser(),
-  onSigned: (_) => RM.navigate.toReplacement(HomePage()),
-  onUnsigned: () => RM.navigate.toReplacement(SignInPage()),
-  //Display error message on signing failure
-  onSetState: On.error(
-    (err) => AlertDialog(
-      title: Text(ExceptionsHandler.errorMessage(err).title),
-      content: Text(ExceptionsHandler.errorMessage(err).message),
-    ),
-  ),
+final user = RM.injectAuth<User?, UserParam>(
+  () => FireBaseAuth(),
+  autoRefreshTokenOrSignOut: (user) {
+    //get time to expire from the exposed user
+    final timeToExpiry = user.token.expiryDate
+        .difference(
+          DateTime.now(),
+        )
+        .inSeconds;
+    //Return a Duration object
+    return Duration(seconds: timeToExpiry);
+  },
 );
 ```
-For the remainder of the parameters see [`Injected` API](rm_injected_api).
-### autoSignOut
-A callback that exposes the signed user and returns a duration. If defined a timer is set to the return duration, and when the timer ends, the user is signed out.
 
-The duration information can be obtained from the exposed user token.
+### onAuthStream
+It is used to listen to a stream from the repository. The stream emits the value of the currentUser. Depending on the emitted user, sign in or sign out hooks will be invoked.
 
 ### persist
 When persist is defined the signed user information is persisted and when the app starts up, the user information is retrieved from the local storage and it is automatically signed in if it has no expired token.
@@ -293,26 +294,61 @@ final user = RM.injectAuth<User, UserParam>(
       return user.token.isNotExpired ? user : UnsignedUser();
     },
   ),
-  autoSignOut: (user) {
+  autoRefreshTokenOrSignOut: (user) {
     //get time to expire from the exposed user
     final timeToExpiry = user.token.expiryDate
         .difference(
-          DateTimeX.current,
+          DateTime.now(),
         )
         .inSeconds;
     //Return a Duration object
     return Duration(seconds: timeToExpiry);
   },
-  onSigned: (_) => RM.navigate.toNamedAndRemoveUntil(HomeScreen.routeName),
-  onUnsigned: () => RM.navigate.toNamedAndRemoveUntil(AuthPage.routeName),
-  onSetState: On.error(ErrorHandler.showErrorSnackBar),
 );
 ```
 
-## On.auth
-To listen to the InjectedAuth state use `On.Auth`
+### onSigned:
+Hook to be invoked when the user is signed in or up. It exposes the current user. This is the right place to navigate to the home or user page. This `onSigned` is considered as the default callback when the user is signed. It can be overridden when calling `signIn` and `signUp` methods (See later).
 
-`On.auth` listens to the [InjectedAuth] and waits until the authentication ends.
+### onUnsigned:
+Hook to be invoked when the user is signed out. This is the right place to navigate to the auth page.
+
+example:
+```dart
+final user = RM.injectAuth(
+  () => UserRepository(),
+  unsignedUser: UnSignedUser(),
+  onSigned: (_) => RM.navigate.toReplacement(HomePage()),
+  onUnsigned: () => RM.navigate.toReplacement(SignInPage()),
+  //Display error message on signing failure
+  sideEffects: SideEffects.onError(
+    (err) => AlertDialog(
+      title: Text(ExceptionsHandler.errorMessage(err).title),
+      content: Text(ExceptionsHandler.errorMessage(err).message),
+    ),
+  ),
+);
+```
+For the remainder of the parameters see [`Injected` API](rm_injected_api).
+
+
+## OnAuthBuilder
+To listen to the InjectedAuth state use `OnAuthBuilder`
+
+```dart
+OnAuthBuilder(
+    listenTo: user,
+    onInitialWaiting: ()=> Text('Waiting  on initial..')
+    onWaiting: ()=> Text('Waiting..'),
+    onUnsigned: ()=> AuthPage(),
+    onSigned: ()=> HomeUserPage(),
+    useRouteNavigation: false,
+    sideEffects: SideEffects( ... ),
+    key: Key(),
+);
+```
+
+`OnAuthBuilder` listens to the [InjectedAuth] and waits until the authentication ends.
 
 `onInitialWaiting` is called once when the auth state is initialized.
 
@@ -325,20 +361,6 @@ To listen to the InjectedAuth state use `On.Auth`
 
 By default, the switch between the onSinged and the onUnsigned pages is a simple widget replacement. To use the navigation page transition animation, set [userRouteNavigation] to true. In this case, you need to set the [RM.navigate.navigatorKey].
 
-```dart
-On.auth(
-    onInitialWaiting: ()=> Text('Waiting  on initial..')
-    onWaiting: ()=> Text('Waiting..'),
-    onUnsigned: ()=> AuthPage(),
-    onSigned: ()=> HomeUserPage(),
-).listenTo(
-    user,
-    useRouteNavigation: false,
-    dispose: (){},
-    onSetState: On((){}),
-    key: Key(),
-  }
-);
 ```
 
 ## signUp
@@ -419,13 +441,53 @@ Called when use is signed out successfully. If it is defined here, it will overr
 
 If the user is persisted, when signing out the persisted user is deleted.
 
+
+## refreshToken
+To be able to refresh the token you have first to override the `IAuth.refreshToken` method.
+
+```dart
+class UserRepository implements IAuth<User?, UserParam> {
+  ....
+
+   @override
+   Future<User?>? refreshToken(User? currentUser) async {
+     //The refresh toke is obtained from the exposed currentUser
+    final response = await http.post( ... ); // Refresh the toke as required by the chosen auth server.
+
+    if (response.codeStatus == 200) {
+      // If successfully refreshed the token, then return a copy of the current user, with 
+      // new credentials.
+     return currentUser!.copyWith(
+       token: response.body['id_token'],
+       refreshToken: response.body['refresh_token'],
+       tokenExpiration: DateTime.now().add(
+           Duration(seconds: response.body[expires_in] ),
+       ),
+     );
+    }
+
+    // If refresh token is expired return null for unsigned user.
+    return null;
+   }
+
+    .
+    .
+    .
+}
+```
+
+Now if you defined the `autoRefreshTokenOrSignOut` parameter in `RM.injectAuth`, the refreshToken is invoked after the return duration.
+
+You can manually refresh the taken by calling `user.auth.refreshToken()`.
+
+
 ## Get the repository
 If you have custom defined methods in the repository, you can invoke them after getting the repository.
 
 Example from todo app:
 ```dart
 //getting the repository
-final repo = await user.getRepoAs<FireAuthRepository>();
+final repo = user.getRepoAs<FireAuthRepository>();
 ```
 ## Testing and injectAuthMock
 

@@ -12,6 +12,7 @@
 - [**isLazy**](#isLazy) 
 - [**debugPrintWhenNotifiedPreMessage**](#debugPrintWhenNotifiedPreMessage)
 
+# Overview of APIs: 
 ```dart
 Injected<T> RM.inject<T>(
     T Function() creator, {
@@ -104,10 +105,11 @@ final counter = 0.inj();
 final switcher = false.inj();
 final model = Model().inj<Model>();
 ```
-
+# Definition of Parameters: 
 ## creator
 The **`creator`** parameter is a callback the is used to create the injected state. When `refresh` method is invoked on the injected state, the `creator` callback is re-executed to define the new state.
-The `creator` callback is called lazily, that is, it will not be invoked at the time of the instantiating of the Injected state, but it will be called the first time the state is used.(see `isLazy` parameter below).
+
+The `creator` callback is called lazily, that is, it will not be invoked at the time of the instantiating of the Injected state, but it will be called the first time the state is used. (see `isLazy` parameter [below](#isLazy)).
 
 ## initialState
 Because of the null safety, the state can not be null. For this reason, the initial state before calling the `creator` is inferred by the library as follows 
@@ -254,9 +256,9 @@ class App extends StatelessWidget {
     return MaterialApp(
       home: Scaffold(
         body: Center(
-          child: On(
+          child: OnReactive(
             () => Text(timer.state.toString()),
-          ).listenTo(timer),
+          ),
         ),
       ),
     );
@@ -284,14 +286,14 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       home: Scaffold(
-        body: On(
+        body: OnReactive(
           () => TextField(
             onChanged: (value) => email.state = value,
             decoration: InputDecoration(
               errorText: email.error?.message,
             ),
           ),
-        ).listenTo(email),
+        ),
       ),
     );
   }
@@ -377,16 +379,16 @@ The next step is to initialize the storage provider. In the main method:
 Now when injecting the state, we can set its storage setting using the `persist` parameter:
 ```dart
  final model = RM.inject<MyModel>(
- ()=>MyModel(),
- persist:() => PersistState(
- key: 'modelKey',
- toJson: (MyModel s) => s.toJson(),
- fromJson: (String json) => MyModel.fromJson(json),
- //Optionally, throttle the state persistance
- throttleDelay: 1000,
- //You can override the default storage provider
- persistStateProvider: AnotherPersistStateProvider()
- ),
+   ()=>MyModel(),
+   persist:() => PersistState(
+   key: 'modelKey',
+   toJson: (MyModel s) => s.toJson(),
+   fromJson: (String json) => MyModel.fromJson(json),
+   //Optionally, throttle the state persistance
+   throttleDelay: 1000,
+   //You can override the default storage provider
+   persistStateProvider: AnotherPersistStateProvider()
+   ),
  );
 ```
 

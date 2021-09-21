@@ -42,7 +42,7 @@ In such a situation, we are interested in four operations:
   - [**call(context)**](#call(context))
   - [**of(context)**](#of(context))
   - [**reInherited**](#reInherited)
-- [**On.crud**](#On.crud)
+- [**OnCRUDBuilder**](#OnCRUDBuilder)
 - [**Get the repository**](#Get-the-repository)   
   - [**getRepoAs**](#getRepoAs)   
 - [**Testing and injectCRUDMock**](#Testing-and-injectCRUDMock)   
@@ -439,7 +439,8 @@ Key is required here because we are dealing with a list of widgets with a simila
 Example:
 ```dart
 Widget build(BuildContext context) {
-  return On.data(()=>  ListView.builder(
+  return OnReactive(
+       ()=>  ListView.builder(
           itemCount: products.state.length,
           itemBuilder: (context, index) {
             //Put InheritedWidget here that holds the item state
@@ -450,7 +451,7 @@ Widget build(BuildContext context) {
             );
           },
         );
-  ).listenTo(products);
+  );
 ```
 In the ListBuilder, we used the `inherited` method to display the` ItemWidget`. This has huge advantages:
 
@@ -501,17 +502,18 @@ RM.navigate.to(
 )
 ```
 
-## On.crud
+## OnCRUDBuilder
 As the CREATE, UPDATE, DELETE functions can be performed optimistically, the user will not notice anything. Looks like he's dealing with a simple sync list of items.
 
-If we want to show the user that something is happening in the background, we can use the `On.crud` listener.
+If we want to show the user that something is happening in the background, we can use the `OnCRUDBuilder` widget.
 
 ```dart
-On.crud<T>({
-  required T Function()? onWaiting, 
-  required T Function(dynamic err, void Function refresh)? onError, 
-  required T Function(dynamic) onResult
-  }).listen(products)
+OnCRUDBuilder<T>(
+  listenTo: products,
+  onWaiting: ()=> Text('onWaiting'),
+  onError: (err, refreshErr)=> Text('onError'),
+  onResult: (result)=> Text('onResult'),
+)
 ```
 - onWaiting: while the database is querying. 
 - onError: if the query ends with an error. IT exposes a refresher to reinvoke the async call that caused the error.
@@ -530,16 +532,21 @@ On.crud<T>({
 ## Get the repository
 If you have custom methods defined in the repository, you can call them after you get the repository.
 ### getRepoAs
+
+> Update: Before version 4.1.0 getRepoAs return a Future of the repository. And from version 4.1.0 the getRepoAs return the repository object.
+
 Example from todo app:
 ```dart
 //getting the repository
-final repo = await todos.getRepoAs<SqfliteRepository>();
+final repo =  todos.getRepoAs<SqfliteRepository>();
 //call count method
 return repo.count(
   TodoParam(filter: VisibilityFilter.completed),
 );
 ```
 ## Testing and injectCRUDMock
+> UPDATE: From version 4.1.0, default mock must be put inside the setUp method.
+
 It's very easy to test an app built with states_rebuilder.
 You just have to implement your repository with a fake implementation.
 
@@ -627,8 +634,10 @@ In test:
 
 ```dart
 void main() async {
-
-  todos.injectCRUDMock(() => FakeTodoRepository());
+  setUp((){
+    //Default and cross test mock must be put in the setUp method
+    todos.injectCRUDMock(() => FakeTodoRepository());
+  });
 
   testWidgets('test 1', (tester) async {
     .

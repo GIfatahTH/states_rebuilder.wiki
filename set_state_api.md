@@ -1,6 +1,5 @@
-
 # Table of Contents <!-- omit in toc --> 
-- [**state mutation callback (fn)**](#state-mutation-callback-(fn)) 
+- [**state mutation callback (fn)**](#state-mutation-callback-fn) 
 - [**onSetState**](#onSetState) 
 - [**onRebuildState**](#onRebuildState) 
 - [**onData and onError**](#onData-and-onError) 
@@ -11,7 +10,9 @@
 - [**skipWaiting**](#skipWaiting) 
 - [**context**](#context)
 
-To mutate the state of an injected state, we can:
+# Overview:
+
+To mutate the state of an `RM.injected`, we can:
 * For immutable state:
 ```dart
 model.state = newState;
@@ -27,6 +28,44 @@ model.state = !model.state;
 model.setState(
     (T state) => ....,
 );
+```
+### Use Case:
+* Basic:
+```dart
+ElevatedButton(
+  child: const Text('🏎️ Counter1 ++'),
+  onPressed: () => model.setState((s)=> s++),
+),
+
+// NOTE: Mutation for part of the state, such as map, class object
+final mapModel = {}.inj<String, String>();
+final classModel = User(name: 'Joe Bryden').inj<User>();
+
+//👍 DO
+mapModel.setState((s) { s['key'] = newValue; });
+classModel.setState((s) { s.name = 'Joe Biden' });
+//⛔ DON'T
+mapModel.setState((s) => s['key'] = newValue);
+classModel.setState((s) => s.name = 'Joe... B');
+
+``` 
+###### Why `⛔ DON'T`? Regarding this [issues](https://github.com/GIfatahTH/states_rebuilder/issues/198#issuecomment-861481080).
+
+<Br />
+
+* Dealing with Async future / stream:
+>Methods can return stream, future, or simply sync objects,
+>states_rebuilder treats them all equally.
+```dart
+// setState from future, it'll notify the Builders to rebuild into a `onWaiting` widget
+// then finally it's `onData` or `onError`.
+ElevatedButton(
+  child: const Text('🏎️ Counter1 ++'),
+  onPressed: () => model.setState((s)=> fetchToUpdateState()),
+),
+// It's equal to:
+  onPressed: () async => model.state = await fetchToUpdateState(), 
+
 ```
 
 After the state is mutated, state listeners are notified to rebuild.
@@ -50,8 +89,7 @@ Future<T?> setState(
 )
 ```
 
-
-
+# Definition of Parameters:
 ## state mutation callback (fn)
 The positional parameter is a callback that will be invoked to mutate the state. It exposes the current state. It can have ant type of return including Future and Stream.
 

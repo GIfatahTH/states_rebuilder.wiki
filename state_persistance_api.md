@@ -6,39 +6,35 @@ To set states_rebuilder to store state, follow these steps:
 `IPersistStore` is an abstract class to implement and override five methods with a localStorage service of your choice (SharedPreferences, Hive, ...),
 
 > states_rebuilder does not have a localStorage provider by default. It is simply because: 
-> * Depending on third party library increase in maintenance cost.
+> * Depending on third-party library increase in maintenance cost.
 > * Almost all non-trivial applications must store data locally and use one of the localStorage plugins.
 > * Writing a few lines of code for the whole application is not a heavy task.
 
 Example of `sharedPreferences`:
 
 ```dart
-class SharedPreferencesImp implements IPersistStore {
-  SharedPreferences _sharedPreferences;
-  
+class SharedPreferencesStore implements IPersistStore {
+  late SharedPreferences _sharedPreferences;
   @override
   Future<void> init() async {
+    // Initialize the plugging
     _sharedPreferences = await SharedPreferences.getInstance();
   }
-
   @override
-  T read<T>(String key) {
-    return _sharedPreferences.getString(key) as T;
+  Object? read(String key) {
+    return _sharedPreferences.getString(key);
   }
-
   @override
-  Future<void> write<T>(String key, T value) {
-    return _sharedPreferences.setString(key, value as String);
+  Future<void> write<T>(String key, T value) async {
+    await _sharedPreferences.setString(key, value as String);
   }
-
   @override
   Future<void> delete(String key) async {
-    return _sharedPreferences.remove(key);
+    await _sharedPreferences.remove(key);
   }
-
   @override
-  Future<void> deleteAll() {
-    return _sharedPreferences.clear();
+  Future<void> deleteAll() async {
+    await _sharedPreferences.clear();
   }
 }
 ```
@@ -114,8 +110,8 @@ If it is not defined and the model is not primitive, it will throw and `Argument
 
 ```dart
 void main() async {
-
-  //Pass the IPersistStore you created to  states_rebuilder and wait for it to initialize.
+  WidgetsFlutterBinding.ensureInitialized();
+  // Pass the IPersistStore you created to states_rebuilder and wait for it to initialize.
   await RM.persistanceInitializer(SharedPreferencesImp());
   runApp(MyApp());
 }

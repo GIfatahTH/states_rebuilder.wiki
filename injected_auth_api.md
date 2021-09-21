@@ -11,7 +11,7 @@ Authentication and authorization are yet other common tasks that states_rebuilde
   - [onSigned](#onSigned)  
   - [onUnsigned](#onUnsigned)  
   - [persist](#persist)  
-- [On.auth](#On.auth)
+- [OnAuthBuilder](#OnauthBuilder)
 - [signUp](#signUp)  
   - [param](#param)  
   - [onAuthenticated](#onAuthenticated)  
@@ -482,6 +482,8 @@ You can manually refresh the taken by calling `user.auth.refreshToken()`.
 
 
 ## Get the repository
+> Update: Before version 4.1.0 getRepoAs return a Future of the repository. And from version 4.1.0 the getRepoAs return the repository object.
+
 If you have custom defined methods in the repository, you can invoke them after getting the repository.
 
 Example from todo app:
@@ -490,6 +492,8 @@ Example from todo app:
 final repo = user.getRepoAs<FireAuthRepository>();
 ```
 ## Testing and injectAuthMock
+> UPDATE: From version 4.1.0, default mock must be put inside the setUp method.
+
 
 It is very easy to test an app built with states_rebuilder.
 You only have to implement your repository with a fake implementation.
@@ -570,8 +574,11 @@ In test:
 
 ```dart
 void main() async {
+  setUp((){
+    //Default and cross test mock must be put in the setUp method
+    user.injectAuthMock(() => FakeAuthRepository());
+  });
 
-  todos.injectAuthMock(() => FakeAuthRepository());
 
   testWidgets('test 1', (tester) async {
     .
@@ -580,7 +587,7 @@ void main() async {
 
   testWidgets('test 2', (tester) async {
     //mock with some stored Todos
-    todos.injectCRUDMock(() => FakeAuthRepository(
+    user.injectCRUDMock(() => FakeAuthRepository(
        error: Exception('Invalid email or password')
        ));
     

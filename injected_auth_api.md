@@ -448,23 +448,33 @@ To be able to refresh the token you have first to override the `IAuth.refreshTok
 ```dart
 class UserRepository implements IAuth<User?, UserParam> {
   ....
-
-   @override
-   Future<User?>? refreshToken(User? currentUser) async {
-     //The refresh toke is obtained from the exposed currentUser
-    final response = await http.post( ... ); // Refresh the toke as required by the chosen auth server.
-
-    if (response.codeStatus == 200) {
-      // If successfully refreshed the token, then return a copy of the current user, with 
-      // new credentials.
-     return currentUser!.copyWith(
-       token: response.body['id_token'],
-       refreshToken: response.body['refresh_token'],
-       tokenExpiration: DateTime.now().add(
-           Duration(seconds: response.body[expires_in] ),
-       ),
-     );
-    }
+    @override
+     Future<User?>? refreshToken(User? currentUser) async {
+       final url = 'https://securetoken.googleapis.com/v1/token?key=$webApiKey';
+       
+       //The refresh toke is obtained from the exposed currentUser
+       final response = await http.post(
+         Uri.parse(url),
+         body: json.encode(
+           {
+             'grant_type': 'refresh_token',
+             'refresh_token': currentUser!.token.refreshToken,
+           },
+         ),
+       );
+   
+       if (response.statusCode == 200) {
+         final responseData = json.decode(response.body);
+   
+         return currentUser!.copyWith(
+          token: responseData['id_token'],
+          refreshToken: responseData['refresh_token'],
+          tokenExpiration: DateTime.now().add(
+              Duration(seconds: responseData[expires_in] ),
+          ),
+        );
+       }
+     }
 
     // If refresh token is expired return null for unsigned user.
     return null;
@@ -478,8 +488,27 @@ class UserRepository implements IAuth<User?, UserParam> {
 
 Now if you defined the `autoRefreshTokenOrSignOut` parameter in `RM.injectAuth`, the refreshToken is invoked after the return duration.
 
+If the user is persisted, and when the app starts, it will automatically refresh the token if it is expired.
+
 You can manually refresh the taken by calling `user.auth.refreshToken()`.
 
+In other repositories that request secure date form the server using the token, you should use getter to get the valid auth token and to be sure that it is always the refreshed token:
+
+```dart
+class MyRepository implements IMyReposInterface {
+  //Use getter to bu sure to use the refreshed token
+  String get authToken => authBloc.user!.token!;
+
+  @override
+  Future<List<Items>> getItems() async {
+      final response = await http.get(
+        Uri.parse('$baseUrl/$userId.json?auth=$authToken'),
+      );
+      ..... 
+      ..... 
+  }
+}
+```
 
 ## Get the repository
 > Update: Before version 4.1.0 getRepoAs return a Future of the repository. And from version 4.1.0 the getRepoAs return the repository object.

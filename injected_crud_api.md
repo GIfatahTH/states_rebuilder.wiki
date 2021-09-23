@@ -23,13 +23,13 @@ In such a situation, we are interested in four operations:
   - [**repository**](#repository)  
   - [**param**](#param)   
   - [**readOnInitialization**](#readOnInitialization)   
-  - [**onCRUD for side effects**](#onCRUD-for-side-effects)   
+  - [**onResult**](#onResult)   
 - [**CREATE**](#CREATE)   
   - [**item**](#item)   
   - [**param**](#param)   
   - [**isOptimistic**](#isOptimistic)   
-  - [**onStateState**](#onStateState)   
-  - [**onCRUD for side effects**](#onCRUD-for-side-effect)   
+  - [**sideEffects**](#sideEffects)   
+  - [**onResult**](#onResult)   
 - [**READ**](#READ)  
   - [**middleState**](#middleState)   
 - [**update**](#update)   
@@ -225,20 +225,25 @@ suppose our InjectedCRUD state is assigned to the `products` variable.
 ```dart
 InjectedCRUD<T, P>  products = RM.injectCRUD<T, P>(
   ICRUD<T, P> Function() repository, {
-    P Function()? param, 
-    bool readOnInitialization = false, 
-    _OnCRUD<void>? onCRUD, 
-    //Similar to any Injected
-    SnapState<T> Function(MiddleSnapSate<List<T>>) middleSnapState,
-    void Function(List<T>)? onInitialized, 
-    void Function(List<T>)? onDisposed, 
-    On<void>? onSetState, 
-    DependsOn<List<T>>? dependsOn, 
-    int undoStackLength = 0, 
-    PersistState<List<T>> Function()? persist, 
-    bool autoDisposeWhenNotUsed = true, 
-    bool isLazy = true, 
+    P Function()? param,
+    bool readOnInitialization = false,
+    OnCRUDSideEffects<void>? onCRUDSideEffects,
+    SideEffects<List<T>>? sideEffects,
+    PersistState<List<T>> Function()? persist,
+    //
+    SnapState<List<T>>? Function(
+      SnapState<List<T>> currentSnap,
+      SnapState<List<T>> nextSnap,
+    )?
+        stateInterceptor,
+    //
+    int undoStackLength = 0,
+    DependsOn<List<T>>? dependsOn,
+    //
+    bool autoDisposeWhenNotUsed = true,
+    bool isLazy = true,
     String? debugPrintWhenNotifiedPreMessage,
+    String Function(List<T>?)? toDebugString,
     })
 ```
 ### repository:
@@ -250,40 +255,36 @@ This is the default `param`. It is used to configure the queries that are sent t
 ### readOnInitialization
 If set to true, a `read` query is sent using the default `param` when the state is first initialized. The default value is false.
 
-For the remainder of the parameters see [`Injected` API](rm_injected_api).
-
-> Notice that the state of the `InjectedCRUD<T, Param>` is of type `List<T>`.
-
-### OnCRUD for side effects
+### onCRUDSideEffects for side effects
 It is used for side effects. It offers three hooks:
 - onWaiting: while the database is querying. 
 - onError: if the query ends with error
 - onResult; if the request ends successfully. It exposes the result fo the query (ex: number of rows updated).
 
-#### `OnCRUD` vs `onSetState`:
+#### `onCRUDSideEffects` vs `sideEffects`:
 - Both used for side effects.
 - In pessimistic mode they are equivalent.
-  - In `OnCRUD` the onWaiting is called while waiting for the backend service result.
+  - In `onCRUDSideEffects` the onWaiting is called while waiting for the backend service result.
 - In optimistic mode, the difference is in the onWaiting hook.
-  - In `onSetState` the onWaiting in never called.
-- OnsetState has onData callback.
-- `OnCRUD` has onResult callback that exposes the return result for the backend service.
+  - In `sideEffects` the onWaiting in never called.
+- sideEffects has onData callback.
+- `onCRUDSideEffects` has onResult callback that exposes the return result for the backend service.
 
+For the remainder of the parameters see [`Injected` API](rm_injected_api).
+
+> Notice that the state of the `InjectedCRUD<T, Param>` is of type `List<T>`.
 
 
 ## CREATE
 To create an item and add it to the state, we use the `create` method.
 
-
 ```dart
 Future<T?> products.crud.create(
     T item, {
     P Function(P? param)? param,
-    T Function(T state, T nextState) middleState,
-    bool isOptimistic = true,
-    On<void>? onSetState, 
+    SideEffects<List<T>>? sideEffects,
     void Function(dynamic result)? onResult,
-    
+    bool isOptimistic = true,
 })
 ```
 ### item
@@ -299,8 +300,8 @@ In case you want to wait for the query to end, for example, to get an ID from th
 
 > Notice that the state is mutated and listeners are notified without using the `setState` method.
 
-### onStateState
-Similar to setState defined in the `RM.injectCRUD`.
+### sideEffects
+Similar to `sideEffects` defined in the `RM.injectCRUD`.
 
 ### onResult
 Invoked after the backend query ends usefully and exposed the return result. The return result may contain information on the last id added, number of item updated or deleted.
@@ -313,6 +314,16 @@ Example from todo app:
 
 ## READ
 To READ from the backend or database and mutate the state and notify listeners, we use the `read` method.
+
+```dart
+Future<List<T>> read({
+  P Function(P? param)? param,
+  SideEffects<List<T>>? sideEffects,
+  List<T> Function(List<T> state, List<T> nextState)? middleState,
+})
+```
+
+
 ### middleState
 It is a callback that exposes the current list of items just before mutation and the list of items that results from querying the backend service and returns a new list of times to be used to mutate the state.
 
@@ -325,22 +336,6 @@ If not defined the state will be mutated to hold the new obtained list of items.
    }
   )
 ```
-
-### onStateStatek
-Similar to setState defined in the `RM.injectCRUD`.
-
-### onCRUD for side effects
-Similar to setState defined in the `RM.injectCRUD`.[See here](#onCRUD)
-
-
-
-```dart
-Future<List<T>> products.crud.read({
-  P Function(Param? param)? param,
-  On<void>? onSetState, 
-  })
-```
-If `param` is not defined the default `param` as defined when injecting the state is used. 
 
 The exposed Parm in the callback is the default `param`, you can use it to copy it and return a new `param` to be used for this particular call.
 
@@ -362,13 +357,12 @@ Notice that the state status of products will change to `isWaiting` and notifies
 ## update
 ```dart
 Future<void> products.crud.update({
-  required bool Function(T item) where, 
-  required T Function(T item) set, 
-  //Similar to create method
-  P Function(P? param)? param, 
-  On<void>? onSetState, 
-  void Function(dynamic result)? onResult,
-  bool isOptimistic = true
+  required bool Function(T item) where,
+    required T Function(T item) set,
+    P Function(P? param)? param,
+    SideEffects<List<T>>? sideEffects,
+    void Function(dynamic result)? onResult,
+    bool isOptimistic = true,
 })     
 ```
 ### where
@@ -394,13 +388,11 @@ void updateTodo(Todo newTodo){
 ## delete
 ```dart
 Future<void> products.crud.delete({
-    required bool Function(T item) where,
-    //Similar to create method
-    P Function(P? param)? param,
-    On<void>? onSetState, 
-    void Function(dynamic result)? onResult,
-    bool isOptimistic = true,
-  
+  required bool Function(T item) where,
+  P Function(P? param)? param,
+  SideEffects<List<T>>? sideEffects,
+  void Function(dynamic result)? onResult,
+  bool isOptimistic = true,
 })     
 ```
 ### where
@@ -418,6 +410,7 @@ void removeTodo(Todo todo) {
 ```
 
 ## Inherited item
+
 Working with a list of items, we may want to display them using the `ListView` widget of Flutter. At this stage, we are faced with some problems regarding :
 - performance: Can we use the `const` constructor for the item widget. Then, how to update the item widget if the list of items updates.
 - Widget tree structure: What if the item widget is a big widget with its nested widget tree. Then, how to pass the state of the item through the widget three? Are we forced to pass it through a nest tree of constructors?
@@ -519,7 +512,7 @@ OnCRUDBuilder<T>(
 - onError: if the query ends with an error. IT exposes a refresher to reinvoke the async call that caused the error.
 - onResult; if the request ends successfully. It exposes the result fo the query (ex: number of rows updated).
 
-#### `OnCRUD` vs `On.all` or On.or:
+#### `OnCRUDBuilder` vs `OnBuilder.all` or OnBuilder.or:
 - Both used to listen to injected state.
 - In pessimistic mode they are equivalent.
 - In optimistic mode, the difference is in the onWaiting hook.

@@ -3,14 +3,14 @@ Hello world, hola mondo, boujour le monde and مرحبا بالعالم .
 With `RM.injectI18N`, app internationalization has never been easier.
 
 # Table of Contents <!-- omit in toc --> 
-- [**Create translation classes**](#Create-translation-classes)  
-- [**InjectI18N**](#InjectI18N)  
-  - [**selectionMap**](#selectionMap)  
-  - [**persistKey**](#persistKey)  
-- [**Listen to i18n (TopAppWidget)**](#Listen-to-i18n-(TopAppWidget))  
-- [**Consume the translation**](#Consume-the-translation) 
-- [**Change locale**](#Change-locale)   
-- [**Device system locale**](#Device-system-locale)
+- [**Create translation classes**](#create-translation-classes)  
+- [**InjectI18N**](#injecti18n)  
+  - [**selectionMap**](#selectionmap)  
+  - [**persistKey**](#persistkey)  
+- [**Listen to i18n (TopStatelessWidget)**](#listen-to-i18n-(topstatelesswidget))  
+- [**Consume the translation**](#consume-the-translation) 
+- [**Change locale**](#change-locale)   
+- [**Device system locale**](#device-system-locale)
 - [**supported locales**](#supported-locales)   
 
 ## Create translation classes
@@ -95,55 +95,49 @@ It is the key to be used to locally store the state of the app's locale. If defi
 
 You have to first implement the `IPersistStore` or use the library `states_rebuilder_storage`.
 
-## Listen to i18n (TopAppWidget)
+## Listen to i18n (TopStatelessWidget)
 
-To make the state of the `InjectedI18N` available to the widget tree, we use the `TopAppWidget`.
+To make the state of the `InjectedI18N` available to the widget tree, we use the `TopStatelessWidget`.
 
 ```dart
 import 'package:flutter_localizations/flutter_localizations.dart';
 
-class MyApp extends StatelessWidget {
+class MyApp extends TopStatelessWidget {
   // This widget is the root of your application.
   @override
-  Widget build(BuildContext context) {
-    return TopAppWidget(
-      //Provide and listen to i18n state
-      injectedI18N: i18n,
-      //If the translation is obtained asynchronously, we must define
-      //the onWaiting widget.
-      onWaiting: () => MaterialApp(
+  void splashScreen() => MaterialApp(
         home: Scaffold(
           body: Center(
             child: CircularProgressIndicator(),
           ),
         ),
       ),
-      builder: (context) {
-        return MaterialApp(
-          //Defining locale and localeResolutionCallback is more than enough for the app to get 
-          //the right locale.
-          locale: i18n.locale,
-          localeResolutionCallback: i18n.localeResolutionCallback,
 
-          //For more elaborate locale resolution algorithm use supportedLocales and 
-          //localeListResolutionCallback.
-          // supportedLocales: i18n.supportedLocales,
-          // localeListResolutionCallback: (List<Locale>? locales, Iterable<Locale> supportedLocales){
-          //   //your algorithm
-          //   } ,
-          localizationsDelegates: [
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          home: const HomePage(),//Notice const here
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+              //Defining locale and localeResolutionCallback is more than enough for the app to get 
+              //the right locale.
+              locale: i18n.locale,
+              localeResolutionCallback: i18n.localeResolutionCallback,
+    
+              //For more elaborate locale resolution algorithm use supportedLocales and 
+              //localeListResolutionCallback.
+              // supportedLocales: i18n.supportedLocales,
+              // localeListResolutionCallback: (List<Locale>? locales, Iterable<Locale> supportedLocales){
+              //   //your algorithm
+              //   } ,
+              localizationsDelegates: [
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              home: const HomePage(),//Notice const here
         );
-      },
-    );
   }
 }
 ```
-The `onWaiting` parameter of TopAppWidget is optional and should be defined if the translation is fetched from an async source. If you forget to define onWaiting and some of your translations are async and an exception will be thrown.
+The `splashScreen` parameter of TopStatelessWidget is optional and should be defined if the translation is fetched from an async source. If you forget to define onWaiting and some of your translations are async and an exception will be thrown.
 
 ## Consume the translation
 

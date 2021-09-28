@@ -3,13 +3,15 @@
 - [ReactiveStatelessWidget and OnReactive](#reactivestatelesswidget-and-onreactive)
 - [OnBuilder](#onbuilder)
 - [Child](#child) 
-- [TopAppWidget](#TopAppWidget)
-- [On.future](#On.future)
+- [TopStatelessWidget](#topstatelesswidget)
+    - [App internationalization and theme swishing](#app-internationalization-and-theme-swishing)
+    - [Plugins initialization](#plugins-initialization)
+    - [App lifecycle](#app-lifecycle)
 - [futureBuilder](#futureBuilder)
     - [future](#future)
     - [onWaiting](#onWaiting)
-    - [onError](#onError)
-    - [onData](#onData)
+    - [onError](#onerror)
+    - [onData](#ondata)
     - [dispose](#dispose)
     - [sideEffects](#sideeffects)
 - [streamBuilder](#streamBuilder)
@@ -18,7 +20,7 @@
 There are <span style="color:#20a844">**two ways**</span> to for get your widget rebuilds by state:
 | Widget Builders | Style                       | Link                                 |
 | --------------- | --------------------------- | ------------------------------------ |
-| `OnReactive`    | 👩🏻‍💻 By default                | [Finish him!](#reactivestatelesswidget)   |
+| `ReactiveStatelessWidget` `OnReactive`    | 👩🏻‍💻 By default                | [Finish him!](#reactivestatelesswidget)   |
 | `OnBuilder`     | 👨🏻‍🚒 Strictly to target widget | [Get Over Here!](#onbuilder) |
 
 
@@ -232,7 +234,114 @@ Child(
   child: WidgetNotToRebuild(),
 );
 ```
+## TopStatelessWidget
+`TopStatelessWidget` is used instead of `StatelessWidget` on top of the `MaterialApp` widget.
 
+`TopStatelessWidget` is useful in many cases:
+- App internationalization using [InjectedI18N].
+- App theme management using [InjectedTheme].
+- Plugins initialization 
+- App life cycle tracking.
+
+### App internationalization and theme swishing
+
+```dart
+ void main() {
+   runApp(MyApp());
+ }
+ final themeRM = RM.injectTheme(
+   ...
+ );
+
+ final i18nRM = RM.injectedI18N(
+   ...
+ );
+
+ class MyApp extends TopStatelessWidget {
+   // This widget is the root of your application.
+   @override
+   Widget build(BuildContext context) {
+     return MaterialApp(
+       //
+       theme: themeRM.lightTheme, //light theme
+       darkTheme: themeRM.darkTheme, //dark theme
+       themeMode: themeRM.themeMode, //theme mode
+       //
+       locale: i18nRM.locale,
+       localeResolutionCallback: i18nRM.localeResolutionCallback,
+       localizationsDelegates: [
+         GlobalMaterialLocalizations.delegate,
+         GlobalWidgetsLocalizations.delegate,
+         GlobalCupertinoLocalizations.delegate,
+       ],
+       home: HomePage(),
+     );
+   }
+ }
+```
+
+### Plugins initialization
+In Flutter it is common to initialize plugins inside the main method:
+```dart
+void main()async{
+ WidgetsFlutterBinding.ensureInitialized();
+ await initializeFirstPlugin();
+ await initializeSecondPlugin();
+ runApp(MyApp());
+}
+```
+If you want to initialize plugins and display splash screen while waiting for them to initialize and display an error screen if any of them fails to initialize or request for permission with the ability to retry the initialization you can use `TopStatelessWidget`:
+```dart
+class MyApp extends TopStatelessWidget {
+  const MyApp({Key? key}) : super(key: key);
+  @override
+  List<Future<void>>? ensureInitialization() {
+    return [
+      initializeFirstPlugin(),
+      initializeSecondPlugin(),
+    ];
+  }
+  @override
+  Widget? splashScreen() {
+    return Material(
+      child: Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
+      ),
+    );
+  }
+  @override
+  Widget? errorScreen(error, void Function() refresh) {
+    return ElevatedButton.icon(
+      onPressed: () => refresh(),
+      icon: Icon(Icons.refresh),
+      label: Text('Retry again'),
+    );
+  }
+  @override
+  Widget build(BuildContext context) {
+    return MyHomePage();
+  }
+}
+```
+
+### App lifecycle
+
+To invoke side effects depending on the app life cycle, use `didChangeAppLifecycleState` hook
+```dart
+class MyApp extends TopStatelessWidget {
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    print(state);
+  }
+  const MyApp({Key? key}) : super(key: key);
+  @override
+  Widget build(BuildContext context) {
+    return Container();
+  }
+}
+```
 ## futureBuilder
 ```dart
 Widget futureBuilder<F>({

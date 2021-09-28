@@ -18,26 +18,25 @@ final model = RM.inject(
 
 In such a situation, it is preferable to dispose the state manually by calling `model.dispose` or `RM.disposeAll()` inside a `dispose` method of a `statefulWidget` or inside the `setUp` or `tearDown` callback of the widget test.
 
-A more convenient way is to use the `TopAppWidget`, that is used on top of the `MaterialApp` widget.
+A more convenient way is to use the `TopStatelessWidget`, that is used on top of the `MaterialApp` widget.
 
 ```dart
 void main() => runApp(App());
 
-class App extends StatelessWidget {
+class App extends TopStatelessWidget with TopAppLifecycle {
+ @override
+ void didChangeAppLifecycleState (state) {
+        // for code to be executed depending on the life cycle of the app (in Android : onResume, onPause ...).
+  },
   @override
   Widget build(BuildContext context) {
-    return TopAppWidget(
-      didChangeAppLifecycleState: (state) {
-        // for code to be executed depending on the life cycle of the app (in Android : onResume, onPause ...).
-      },
-      child: MaterialApp(
+    return MaterialApp(
         home : ...
-      ),
     );
   }
 }
 ```
 
-`TopAppWidget` will dispose all non-disposed state when it is disposed of.
+`TopStatelessWidget` will dispose all non-disposed state when it is disposed of.
 
-Also `TopAppWidget` provides two handy hooks to handle appLifeCycleState and system locales change.
+Also `TopStatelessWidget` provides two handy hooks to handle appLifeCycleState and system locales change.

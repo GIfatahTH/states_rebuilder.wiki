@@ -59,7 +59,7 @@ Used to switch between dark, light, and system theme mode. The default value wil
 ### persistKey
 It is the key to be used to locally store the state of the theme. If defined the app will store the chosen theme and retrieve it on app start.
 
-You have to first implement the `IPersistStore` or use the library `states_rebuilder_storage`.
+You have to first implement the `IPersistStore`.
 
 ## get the current theme
 ```dart
@@ -101,27 +101,22 @@ theme.supportedLightThemes; //get a list of light supported themes
 theme.supportedDarkThemes; //get a list of dark supported themes
 ```
 ## listen to theme change
-To listen to the InjectedTheme state, we use the TopAppWidget that must be on top of the MaterialApp widget.
+To listen to the InjectedTheme state, we use the `TopStatelessWidget` that must be on top of the `MaterialApp` widget.
 ```dart
 void main() {
   runApp(MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends TopStatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return TopAppWidget(//Use TopAppWidget
-      injectedTheme: theme, //Set te injectedTheme
-      builder: (context) {
-        return MaterialApp(
-          theme: theme.lightTheme, //light theme
-          darkTheme: theme.darkTheme, //dark theme
-          themeMode: theme.themeMode, //theme mode
-          home: HomePage(),
+    return MaterialApp(
+            theme: theme.lightTheme, //light theme
+            darkTheme: theme.darkTheme, //dark theme
+            themeMode: theme.themeMode, //theme mode
+            home: HomePage(),
         );
-      },
-    );
   }
 }
 ```

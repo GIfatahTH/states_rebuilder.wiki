@@ -116,10 +116,11 @@ class MyApp extends TopStatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-              //Defining locale and localeResolutionCallback is more than enough for the app to get 
+              //Defining locale, localeResolutionCallback and localizationDelegates is more than enough for the app to get 
               //the right locale.
               locale: i18n.locale,
               localeResolutionCallback: i18n.localeResolutionCallback,
+              localizationsDelegates: i18n.localizationsDelegates,
     
               //For more elaborate locale resolution algorithm use supportedLocales and 
               //localeListResolutionCallback.
@@ -127,11 +128,6 @@ class MyApp extends TopStatelessWidget {
               // localeListResolutionCallback: (List<Locale>? locales, Iterable<Locale> supportedLocales){
               //   //your algorithm
               //   } ,
-              localizationsDelegates: [
-                GlobalMaterialLocalizations.delegate,
-                GlobalWidgetsLocalizations.delegate,
-                GlobalCupertinoLocalizations.delegate,
-              ],
               home: const HomePage(),//Notice const here
         );
   }

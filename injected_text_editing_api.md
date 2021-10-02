@@ -5,6 +5,8 @@
 - Easily work with a collection of TextFields (Form).
 - Manage `FocusNote`, to dynamically change the focus to the next field to edit.
 
+[To deal with form input fields other than TextField use `InjectedFormField`](injected_form_field)
+
 # Table of Contents <!-- omit in toc --> 
 - [**Creation of the `InjectedTextEditing` state**](#creation-of-the-`injectedTextEditing`-state)  
   - [**Link the InjectedTextEditing with a TextField:**](#link-the-injectedtextediting-with-a-textfield)  
@@ -163,6 +165,7 @@ final form = RM.injectForm(
       email.error = 'Password must have more the 6 characters';
     }
   },
+  submissionSideEffects: SideEffects(..), // for side effects
   onSubmitting: () {
     // called while waiting for form submission,
   },

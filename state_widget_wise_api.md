@@ -71,7 +71,7 @@ The global injected model as more options:
     ```dart
     final Injected<Todo> itemData = RM.inject(
         () => null,
-        onSetState: On.all(
+        sideEffects: SideEffects.onAll(
             onWaiting: (){
                 //Called if at least one item state is waiting
                 print('onWaiting');

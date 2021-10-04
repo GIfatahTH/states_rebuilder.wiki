@@ -129,7 +129,7 @@ SideEffects(
   initState: ()=> print('initState'),
   onSetState: (snapState)=> print('$snapState'),
   onAfterBuild: ()=> print('onAfterBuild'),
-  dispose: ()=> print('dispose),
+  dispose: ()=> print('dispose'),
 );
 // Called when notified with data status
 SideEffects.onData((data)=> print('data'));
@@ -164,18 +164,22 @@ final model = RM.inject(
 )
 // The call of setState without onWaiting handling will invoke the default onWaiting callback (showing a snack bar)
 model.setState((s)=> …);
-//But if we want to show a dialog instead of snackbar for this particular call of setState, we use 
+//But if we want to show a dialog instead of snackbar for this particular call of setState, we override the default side effects defined in `RM.inject` using shouldOverrideDefaultSideEffects
 model.setState(
  (s)=> ..,
- onSetState:  On.error((err, refresh)...)
- onWaiting: ()=> print('Show dialog…'),
+ sideEffects: SideEffects.onWaiting(
+    () => print('Show dialog'),
+  ),
+ shouldOverrideDefaultSideEffects: (snap)=> snap.isWaiting,
  )
 )
 ```
 
 ## onInitialized
-The injected state has its lifecycle (created when first used and disposed of when no longer used). With `onInitialized` and `onDisposed` hooks you can handle side effects on state creation and destruction.
-For `RM.stream`, `onInitialized` exposes the current `StreamSubscription`. It can be used to pause the subscription after initialization.
+Optional callback That exposed the state
+Callback to be executed after the injected model is first created. It is similar to [SideEffects.initState] except that it exposes the state for some useful cases.
+
+It can be used to pause the subscription after initialization.
 Example:
 ```dart
 final stream = RM.injectStream<int>(
@@ -188,8 +192,6 @@ final stream = RM.injectStream<int>(
 //later on, we can restart the stream;
 stream.subscription.start();
 ```
-
-
 ## middleSnapState
 This is a callback that is used to track the state's life and transitions. It exposes a `MiddleSnapState<T>` object and returns a `SnapState<T>`.
 

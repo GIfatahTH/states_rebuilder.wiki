@@ -1,9 +1,6 @@
 # Table of Contents <!-- omit in toc --> 
 - [**state mutation callback (fn)**](#state-mutation-callback-fn) 
-- [**onSetState**](#onSetState) 
-- [**onRebuildState**](#onRebuildState) 
-- [**onData and onError**](#onData-and-onError) 
-- [**catchError**](#catchError) 
+- [**sideEffects**](#sideeffects) 
 - [**debounceDelay**](#debounceDelay) 
 - [**throttleDelay**](#throttleDelay) 
 - [**shouldAwait**](#shouldAwait) 
@@ -39,7 +36,7 @@ ElevatedButton(
 
 // NOTE: Mutation for part of the state, such as map, class object
 final mapModel = {}.inj<String, String>();
-final classModel = User(name: 'Joe Bryden').inj<User>();
+final classModel = User(name: 'Joe Bryden').inj();
 
 //👍 DO
 mapModel.setState((s) { s['key'] = newValue; });
@@ -54,18 +51,15 @@ classModel.setState((s) => s.name = 'Joe... B');
 <Br />
 
 * Dealing with Async future / stream:
->Methods can return stream, future, or simply sync objects,
->states_rebuilder treats them all equally.
+> Methods can return stream, future, or simply sync objects,
+> states_rebuilder treats them all equally.
 ```dart
 // setState from future, it'll notify the Builders to rebuild into a `onWaiting` widget
 // then finally it's `onData` or `onError`.
 ElevatedButton(
   child: const Text('🏎️ Counter1 ++'),
-  onPressed: () => model.setState((s)=> fetchToUpdateState()),
+  onPressed: () => model.setState((s)=> s.fetchToUpdateState()),
 ),
-// It's equal to:
-  onPressed: () async => model.state = await fetchToUpdateState(), 
-
 ```
 
 After the state is mutated, state listeners are notified to rebuild.
@@ -75,11 +69,7 @@ setState is also used for more options for state mutation. This is the setState 
 ```dart
 Future<T?> setState(
     dynamic Function(T)? fn, {
-    On<void>? onSetState, 
-    void Function()? onRebuildState, 
-    void Function(T)? onData, 
-    void Function(dynamic)? onError, 
-    bool catchError = false, 
+    SideEffects? sideEffects,
     int debounceDelay = 0, 
     int throttleDelay = 0, 
     bool shouldAwait = false, 
@@ -99,79 +89,74 @@ While calling the mutation callback, states_rebuilder checks the return type:
 * If the return is Stream, a notification is emitted with `isWaiting` status flag, and the state subscribe to the stream, and emits a notification with `onData` status flag each time a data is emitted.
 * If an error is caught, a notification is emitted with `hasError` status flag and the `error` object.
 
-## onSetState
+## sideEffects
 
-Injected state, can be defined to handle side effect the time of injecting it. `onSetState` is called after notification emission and before widget rebuild.
+Injected state, can be defined to handle side effect the time of injecting it. `sideEffects` is called after notification emission and before widget rebuild.
 example:
 ```dart
 final model = RM.inject(
     ()=> Model(),
-    onSetState: On.error(
-        (err)=> //show snack bar
+    sideEffects: SideEffects.onError(
+        (err, refresh)=> //show snack bar
     )
 )
 ```
-The `onSetState` defined like this is considered as the default one. And when `setState` is called without defining its `onSetState` parameter, the latter `onSetState` will be invoked.
+The `sideEffects` defined like this is considered as the default one. And when `setState` is called without defining its `sideEffects` parameter, the latter `sideEffects` will be invoked.
 
 In some scenarios, one might want to define different side effects for a particular call of `setState`.
 
-The `onSetState` defined in `setState` method, will override the default `onSetState` defined in `RM.injected`.
+The `sideEffects` defined in `setState` method, will override the default `sideEffects` defined in `RM.injected` if `shouldOverrideDefaultSideEffects` return true.
 
-`onSetState` take an On object which has many named constructors:
+The `SideEffects` class has other named constructors:
 ```dart
 // Called when notified regardless of state status of the notification
-On(()=> print('on'));
+SideEffects(
+  onSetState: (snapState)=> print('$snapState'),
+  onAfterBuild: ()=> print('onAfterBuild'),
+);
 // Called when notified with data status
-On.data(()=> print('data'));
+SideEffects.onData((data)=> print('data'));
 // Called when notified with waiting status
-On.waiting(()=> print('waiting'));
+SideEffects.onWaiting(()=> print('waiting'));
 // Called when notified with error status
-On.error((err, refresh)=> print('error'));
+SideEffects.onError((error, refresh)=> print('error'));
 // Exhaustively handle all four status
-On.all(
-  onIdle: ()=> print('Idle'), // If is Idle
-  onWaiting: ()=> print('Waiting'), // If is waiting
-  onError: (err, refresh)=> print('Error'), // If has error 
-  onData:  ()=> print('Data'), // If has Data
+SideEffects.onAll(
+ onIdle: ()=> print('Idle'), // If is Idle
+ onWaiting: ()=> print('Waiting'), // If is waiting
+ onError: (err, refresh)=> print('Error'), // If has error 
+ onData: (data)=> print('Data'), // If has Data
 )
 // Optionally handle the four status
-On.or(
-  onWaiting: ()=> print('Waiting'),
-  onError: (err, refresh)=> print('Error'),
-  onData:  ()=> print('Data'),
-  or: () =>  print('or')
+SideEffects.onOrElse(
+ onWaiting: ()=> print('Waiting'),
+ onError: (err, refresh)=> print('Error'),
+ onData: (data)=> print('Data'),
+ orElse: (data) => print('orElse')
 )
 ```
-Note that setState side effects will not override the default ones unless they have the same callback status.
-example:
+Note that setState side effects will not override the default ones unless  `shouldOverrideDefaultSideEffects` return true.
+Example:
 ```dart
 final model = RM.inject(
-    ()=> Model(),
-    onSetState: On.error(
-        (err, refresh)=> ...
-    )
-);
-
-//As the side effect here is for waiting status, it will not override
-//the default side effect which is for error status.
+ ()=> Model(),
+  sideEffects: SideEffects.onWaiting(
+    () => print('Show snack bar…'),
+  ),
+ )
+)
+// The call of setState without onWaiting handling will invoke the default onWaiting callback (showing a snack bar)
+model.setState((s)=> …);
+//But if we want to show a dialog instead of snackbar for this particular call of setState, we override the default side effects defined in `RM.inject` using shouldOverrideDefaultSideEffects
 model.setState(
-    (state)=> ...,
-    onSetState: On.waiting(
-        ()=> ...
-    )
+ (s)=> ..,
+ sideEffects: SideEffects.onWaiting(
+    () => print('Show dialog'),
+  ),
+ shouldOverrideDefaultSideEffects: (snap)=> snap.isWaiting,
+ )
 )
 ```
-## onRebuildState
-onRebuildState is reserved for side effects you want to execute after state notification with onData status and after the rebuild of the widget.
-
-## onData and onError
-
-Used to handle side effects:
-* `onError` is similar to `On.error`.
-* `onData` is similar to `On.data`.
-
-## catchError
-Whether to catch the error or not. It is set automatically to true if there is any side effect that used On.error callback.
 
 ## debounceDelay:
 The time in milliseconds that should be passed without and other call of setState to execute the mutation callback.

@@ -3,7 +3,7 @@
 - [**initialState**](#initialState) 
 - [**sideEffects**](#sideeffects) 
 - [**onInitialized**](#onInitialized) 
-- [**middleSnapState**](#middleSnapSate) 
+- [**stateInterceptor**](#stateinterceptor) 
 - [**onWaiting, onError and onData**](#onWaiting,-onError-and-onData) 
 - [**dependsOn**](#dependsOn) 
 - [**undoStackLength**](#undoStackLength) 
@@ -192,28 +192,21 @@ final stream = RM.injectStream<int>(
 //later on, we can restart the stream;
 stream.subscription.start();
 ```
-## middleSnapState
-This is a callback that is used to track the state's life and transitions. It exposes a `MiddleSnapState<T>` object and returns a `SnapState<T>`.
-
-The `MiddleSnapState<T>` objects, holds a snap of the state before state calculation (called `currentSnap`) and a snap of the state after new calculation and just before state mutation.
-
-It is the right palace to log some valuable information about the state for debugging purposes.
+## stateInterceptor
+This is a callback that is used to track the state's life and transitions. It exposes the state before state calculation (called `currentSnap`) and a snap of the state after new calculation and just before state mutation.
 
 ```dart
 final model = RM.inject(
     ()=> Model(),
-    middleSnapState: (middleSnap) {
-        print(middleSnap.currentSnap); //snap state before calculation
-        print(middleSnap.nextSnap); //snap state after calculation
+    stateInterceptor: (currentSnap, nextSnap) {
+        print(currentSnap); //snap state before calculation
+        print(nextSnap); //snap state after calculation
         //
-        if(middleSnap.nextSnap.hasError) {
+        if(nextSnap.hasError) {
             //Error and stackTraces can be sent to a an error tracking service
-            print(middleSnap.nextSnap.error);
-            print(middleSnap.nextSnap.stackTrace);
+            print(nextSnap.error);
+            print(nextSnap.stackTrace);
         }
-
-        //
-        middleSnap.print(); //Build-in logger
 
         ///If return nothing or return null, the state will be mutate to hold the nextSnap
     },
@@ -221,22 +214,22 @@ final model = RM.inject(
 ```
 For more information about the build-in logger see [here](debugging)
 
-Inside the middleSnapSate callback, you can change how the state will be mutated.
+Inside the stateInterceptor callback, you can change how the state will be mutated.
 Here is an example of a count-down timer that counts from 60 to 0 seconds
 
 ```dart
 final timer = RM.injectStream<int>(
   //stream emits 0, 1, 2, ... infinitely
   () => Stream.periodic(Duration(seconds: 1), (tick) => tick + 1),
-  middleSnapState: (middleSnap) {
-    if (middleSnap.nextSnap.data > 60) {
+  stateInterceptor: (currentSnap, nextSnap) {
+    if (nextSnap.data > 60) {
       //cancel subscription and return the currentSnap (holds 0)
       timer.subscription.cancel();
-      return middleSnap.currentSnap;
+      return currentSnap;
     }
-    return middleSnap.nextSnap.copyToHasData(
+    return nextSnap.copyToHasData(
       // It will return a state of 60, 59, 58, ... 0
-      60 - middleSnap.nextSnap.data,
+      60 - nextSnap.data,
     );
   },
 )
@@ -261,10 +254,10 @@ This is another example of email field validation
 ```dart
 final email = RM.inject<String>(
   () => '',
-  middleSnapState: (middleSnap) {
-    if (middleSnap.nextSnap.hasData) {
-      if (!middleSnap.nextSnap.data.contains('@')) {
-        return middleSnap.nextSnap.copyToHasError(
+  stateInterceptor: (currentSnap, nextSnap) {
+    if (nextSnap.hasData) {
+      if (!nextSnap.data.contains('@')) {
+        return nextSnap.copyToHasError(
           Exception('Enter a valid Email'),
         );
       }
@@ -290,12 +283,6 @@ class App extends StatelessWidget {
   }
 }
 ```
-
-## onWaiting, onError and onData
-Used to handle side effects:
-* `onWaiting` is similar to `On.waiting`.
-* `onError` is similar to `On.error`.
-* `onData` is similar to `On.data`.
 
 ## dependsOn
 An injected state can depend on one or more other injected states.

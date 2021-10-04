@@ -85,7 +85,7 @@ OnBuilder<T>.data(
     listenToMany: [stringInj, intInj, boolInj],
     builder: (state){
        //1- First case: (T is dynamic or Object)
-       //See in the onSetState parameter below
+       //See in the sideEffects parameter below
    
        //2- Second case: (T is defined)
    

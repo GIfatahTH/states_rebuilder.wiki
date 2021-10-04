@@ -1,8 +1,8 @@
 # Table of Contents <!-- omit in toc --> 
 - [**creator**](#creator) 
 - [**initialState**](#initialState) 
-- [**onInitialized and onDisposed**](#onInitialized-and-onDisposed) 
-- [**onSetState**](#onSetState) 
+- [**sideEffects**](#sideeffects) 
+- [**onInitialized**](#onInitialized) 
 - [**middleSnapState**](#middleSnapSate) 
 - [**onWaiting, onError and onData**](#onWaiting,-onError-and-onData) 
 - [**dependsOn**](#dependsOn) 
@@ -17,13 +17,9 @@
 Injected<T> RM.inject<T>(
     T Function() creator, {
         T? initialState, 
-        void Function(T)? onInitialized, 
-        void Function(T)? onDisposed, 
-        On<void>? onSetState, 
-        SnapState<T> Function(MiddleSnapSate<T> ) middleSnapState,
-        void Function()? onWaiting, 
-        void Function(T)? onData, 
-        void Function(dynamic, StackTrace?)? onError, 
+        SideEffects? sideEffects,
+        void Function(T? s)? onInitialized,
+        SnapState<T> Function(SnapState<T> current, SnapState<T> next ) stateInterceptor,
         DependsOn<T>? dependsOn, 
         int undoStackLength = 0, 
         PersistState<T> Function()? persist, 
@@ -37,13 +33,8 @@ Injected<T> RM.inject<T>(
 Injected<T> RM.injectFuture<T>(
     Future<T> Function() creator, {
         T? initialState, 
-        void Function(T)? onInitialized, 
-        void Function(T)? onDisposed, 
-        On<void>? onSetState, 
-        SnapState<T> Function(MiddleSnapSate<T> ) middleSnapState,
-        void Function()? onWaiting, 
-        void Function(T)? onData, 
-        void Function(dynamic, StackTrace?)? onError, 
+        void Function(T? s)? onInitialized,
+        SnapState<T> Function(SnapState<T> current, SnapState<T> next ) stateInterceptor,, 
         DependsOn<T>? dependsOn, 
         int undoStackLength = 0, 
         PersistState<T> Function()? persist, 
@@ -59,12 +50,7 @@ Injected<T> RM.injectStream<T>(
     Stream<T> Function() creator, {
         T? initialState, 
         void Function(T, StreamSubscription)? onInitialized, 
-        void Function(T)? onDisposed, 
-        On<void>? onSetState, 
-        SnapState<T> Function(MiddleSnapSate<T> ) middleSnapState,
-        void Function()? onWaiting, 
-        void Function(T)? onData, 
-        void Function(dynamic, StackTrace?)? onError, 
+        SnapState<T> Function(SnapState<T> current, SnapState<T> next ) stateInterceptor,
         DependsOn<T>? dependsOn, 
         int undoStackLength = 0, 
         PersistState<T> Function()? persist, 
@@ -78,13 +64,8 @@ Injected<T> RM.injectStream<T>(
 Injected<T> RM.injectFlavor<T>(
     Map<dynamic, FutureOr<T> Function()>  creator, {
         T? initialState, 
-        void Function(T)? onInitialized, 
-        void Function(T)? onDisposed, 
-        On<void>? onSetState, 
-        SnapState<T> Function(MiddleSnapSate<T> ) middleSnapState,
-        void Function()? onWaiting, 
-        void Function(T)? onData, 
-        void Function(dynamic, StackTrace?)? onError, 
+        void Function(T? s)? onInitialized,
+        SnapState<T> Function(SnapState<T> current, SnapState<T> next ) stateInterceptor, 
         DependsOn<T>? dependsOn, 
         int undoStackLength = 0, 
         PersistState<T> Function()? persist, 
@@ -126,8 +107,73 @@ final model = RM.inject(()=> Model()); // the initial state is the instance crea
 You have the choice to define the initial state of your choice using the `initialState` parameter.
 For RM.injectFuture and RM.injectStream where the state is not defined synchronically. If the state is primitive then it is inferred by the library, in the other case the state can not be defined until the async task emits data. In this case you have either to define the initial state explicitly or to handle the waiting state status and not getting the state until is ready.
 > If you try to get the state when it is not ready, `ArgumentError.notNull` is thrown
+## sideEffects
 
-## onInitialized and onDisposed
+To handle side effects when the state is mutated and emits notification, you use `sideEffects` parameter that takes an `SideEffects` object:
+example:
+```dart
+final model = RM.inject(
+ ()=> Model(),
+ sideEffects: SideEffects.onAll(
+   onIdle: ()=> print('Idle'),
+   onWaiting: ()=> print('Waiting…'),
+   onError: (err, refresh) => print ('Error'),
+   onData: (data) => // Navigate to …
+ )
+)
+```
+The `SideEffects` class has other named constructors:
+```dart
+// Called when notified regardless of state status of the notification
+SideEffects(
+  initState: ()=> print('initState'),
+  onSetState: (snapState)=> print('$snapState'),
+  onAfterBuild: ()=> print('onAfterBuild'),
+  dispose: ()=> print('dispose),
+);
+// Called when notified with data status
+SideEffects.onData((data)=> print('data'));
+// Called when notified with waiting status
+SideEffects.onWaiting(()=> print('waiting'));
+// Called when notified with error status
+SideEffects.onError((error, refresh)=> print('error'));
+// Exhaustively handle all four status
+SideEffects.onAll(
+ onIdle: ()=> print('Idle'), // If is Idle
+ onWaiting: ()=> print('Waiting'), // If is waiting
+ onError: (err, refresh)=> print('Error'), // If has error 
+ onData: (data)=> print('Data'), // If has Data
+)
+// Optionally handle the four status
+SideEffects.onOrElse(
+ onWaiting: ()=> print('Waiting'),
+ onError: (err, refresh)=> print('Error'),
+ onData: (data)=> print('Data'),
+ orElse: (data) => print('orElse')
+)
+```
+Note that side effects defined here are the default side effects, they can be overridden for a particular call of `SideEffects` method. See [setState API](set_state_api#sideeffects).
+Example:
+```dart
+final model = RM.inject(
+ ()=> Model(),
+  sideEffects: SideEffects.onWaiting(
+    () => print('Show snack bar…'),
+  ),
+ )
+)
+// The call of setState without onWaiting handling will invoke the default onWaiting callback (showing a snack bar)
+model.setState((s)=> …);
+//But if we want to show a dialog instead of snackbar for this particular call of setState, we use 
+model.setState(
+ (s)=> ..,
+ onSetState:  On.error((err, refresh)...)
+ onWaiting: ()=> print('Show dialog…'),
+ )
+)
+```
+
+## onInitialized
 The injected state has its lifecycle (created when first used and disposed of when no longer used). With `onInitialized` and `onDisposed` hooks you can handle side effects on state creation and destruction.
 For `RM.stream`, `onInitialized` exposes the current `StreamSubscription`. It can be used to pause the subscription after initialization.
 Example:
@@ -143,64 +189,7 @@ final stream = RM.injectStream<int>(
 stream.subscription.start();
 ```
 
-## onSetState
-To handle side effects when the state is mutated and emits notification, you use `onSetState` parameter that takes an `On` object:
-example:
-```dart
-final model = RM.inject(
- ()=> Model(),
- onSetState: On.all(
- onIdle: ()=> print('Idle'),
- onWaiting: ()=> print('Waiting…'),
- onError: (err) => print ('Error'),
- onData: () => // Navigate to …
- )
-)
-```
-The `On` class has other named constructors:
-```dart
-// Called when notified regardless of state status of the notification
-On(()=> print('on'));
-// Called when notified with data status
-On.data(()=> print('data'));
-// Called when notified with waiting status
-On.waiting(()=> print('waiting'));
-// Called when notified with error status
-On.error((error, refresh)=> print('error'));
-// Exhaustively handle all four status
-On.all(
- onIdle: ()=> print('Idle'), // If is Idle
- onWaiting: ()=> print('Waiting'), // If is waiting
- onError: (err, refresh)=> print('Error'), // If has error 
- onData: ()=> print('Data'), // If has Data
-)
-// Optionally handle the four status
-On.or(
- onWaiting: ()=> print('Waiting'),
- onError: (err, refresh)=> print('Error'),
- onData: ()=> print('Data'),
- or: () => print('or')
-)
-```
-Note that side effects defined here are the default side effects, they can be overridden for a particular call of `setState` method. See [setState API](set_state_api#onSetState).
-Example:
-```dart
-final model = RM.inject(
- ()=> Model(),
- onSetState: On.error((err, refresh)...),
- onWaiting: ()=> print('Show snack bar…'),
- )
-)
-// The call of setState without onError handling will invoke the default On.error callback (showing a snack bar)
-model.setState((s)=> …);
-//But if On.error is defined for a setState, it will override the default definition, and show a dialog and not a snack bar
-model.setState(
- (s)=> ..,
- onSetState:  On.error((err, refresh)...)
- onWaiting: ()=> print('Show dialog…'),
- )
-)
-```
+
 ## middleSnapState
 This is a callback that is used to track the state's life and transitions. It exposes a `MiddleSnapState<T>` object and returns a `SnapState<T>`.
 

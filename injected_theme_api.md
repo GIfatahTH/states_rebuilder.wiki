@@ -29,10 +29,8 @@ InjectedTheme<Key> theme = injectTheme<Key>({
     ThemeMode themeMode = ThemeMode.system,
     String? persistKey,
     //Similar to other injects
-    SnapState<T> Function(MiddleSnapSate<Key> ) middleSnapState,
-    void Function(Key s)? onInitialized,
-    void Function(Key s)? onDisposed,
-    On<void>? onSetState,
+    SideEffects? sideEffects,
+    SnapState<Key> Function(SnapState<Key> current, SnapState<Key> next ) stateInterceptor,
     DependsOn<Key>? dependsOn,
     int undoStackLength = 0,
     bool autoDisposeWhenNotUsed = true,

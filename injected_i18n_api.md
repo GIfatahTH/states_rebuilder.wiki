@@ -60,10 +60,8 @@ class ArDZ implements EnUS {
     String? persistKey,
     //
     //Similar to other injected
-    SnapState<T> Function(MiddleSnapSate<I18N> ) middleSnapState,
-    void Function(I18N s)? onInitialized,
-    void Function(I18N s)? onDisposed,
-    On<void>? onSetState,
+    SideEffects? sideEffects,
+    SnapState<I18N> Function(SnapState<I18N> current, SnapState<I18N> next ) stateInterceptor,
     DependsOn<I18N>? dependsOn,
     int undoStackLength = 0,
     bool isLazy = true,

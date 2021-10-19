@@ -15,6 +15,7 @@ Example of `sharedPreferences`:
 ```dart
 class SharedPreferencesStorage implements IPersistStore {
   late SharedPreferences _sharedPreferences;
+
   @override
   Future<void> init() async {
     // Initialize the plugging

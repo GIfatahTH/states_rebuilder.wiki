@@ -118,7 +118,7 @@ If it is not defined and the model is not primitive, it will throw and `Argument
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Pass the IPersistStore you created to states_rebuilder and wait for it to initialize.
-  await RM.storageInitializer(SharedPreferencesImp());
+  await RM.storageInitializer(SharedPreferencesStorage());
   runApp(MyApp());
 }
 ```

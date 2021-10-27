@@ -118,7 +118,7 @@ If it is not defined and the model is not primitive, it will throw and `Argument
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Pass the IPersistStore you created to states_rebuilder and wait for it to initialize.
-  await RM.persistanceInitializer(SharedPreferencesImp());
+  await RM.storageInitializer(SharedPreferencesImp());
   runApp(MyApp());
 }
 ```
@@ -245,6 +245,6 @@ states_rebuilder, has a prebuilt mock that you can use in your test:
 
 ```dart
 void main() async {
- await RM.persistanceInitializerMock();
+ await RM.storageInitializerMock();
 }
 ```

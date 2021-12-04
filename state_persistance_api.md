@@ -5,7 +5,7 @@ To set states_rebuilder to store state, follow these steps:
 ## implement `IPersistStore`
 `IPersistStore` is an abstract class to implement and override five methods with a localStorage service of your choice (SharedPreferences, Hive, ...),
 
-> states_rebuilder does not have a localStorage provider by default. It is simply because: 
+> states_rebuilder does not have a local storage provider by default. It is simply because: 
 > * Depending on third-party library increase in maintenance cost.
 > * Almost all non-trivial applications must store data locally and use one of the localStorage plugins.
 > * Writing a few lines of code for the whole application is not a heavy task.
@@ -13,8 +13,9 @@ To set states_rebuilder to store state, follow these steps:
 Example of `sharedPreferences`:
 
 ```dart
-class SharedPreferencesStore implements IPersistStore {
+class SharedPreferencesStorage implements IPersistStore {
   late SharedPreferences _sharedPreferences;
+
   @override
   Future<void> init() async {
     // Initialize the plugging
@@ -42,29 +43,34 @@ class SharedPreferencesStore implements IPersistStore {
 Example of `hive`:
 
 ```dart
-class HiveImp implements IPersistStore {
- Box box;
-@override
- Future<void> init() async {
- await Hive.initFlutter();
- box = await Hive.openBox('myBox');
- }
-@override
- Object read(String key) {
- return box.get(key);
- }
-@override
- Future<void> write<T>(String key, T value) async {
- return box.put(key, value);
- }
-@override
- Future<void> delete(String key) async {
- return box.delete(key);
- }
-@override
- Future<void> deleteAll() async {
- return box.clear();
- }
+class HiveStorage implements IPersistStore {
+  late Box box;
+
+  @override
+  Future<void> init() async {
+    await Hive.initFlutter();
+    box = await Hive.openBox('myBox');
+  }
+
+  @override
+  Object? read(String key) {
+    return box.get(key);
+  }
+
+  @override
+  Future<void> write<T>(String key, T value) async {
+    return box.put(key, value);
+  }
+
+  @override
+  Future<void> delete(String key) async {
+    return box.delete(key);
+  }
+
+  @override
+  Future<void> deleteAll() async {
+    await box.clear();
+  }
 }
 ```
 
@@ -112,7 +118,7 @@ If it is not defined and the model is not primitive, it will throw and `Argument
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Pass the IPersistStore you created to states_rebuilder and wait for it to initialize.
-  await RM.persistanceInitializer(SharedPreferencesImp());
+  await RM.storageInitializer(SharedPreferencesStorage());
   runApp(MyApp());
 }
 ```
@@ -239,6 +245,6 @@ states_rebuilder, has a prebuilt mock that you can use in your test:
 
 ```dart
 void main() async {
- await RM.persistanceInitializerMock();
+ await RM.storageInitializerMock();
 }
 ```

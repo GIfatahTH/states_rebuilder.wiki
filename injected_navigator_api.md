@@ -1,5 +1,54 @@
 This is an easy to use implementation of the new Navigator version 2 API.
 
+
+# Table of Contents <!-- omit in toc --> 
+- [**Setting Navigator 2**](#setting-navigator-2)  
+- [**InjectedNavigator**](#injectednavigator)  
+  - [**routes**](#routes)  
+  - [**initialLocation**](#initiallocation)  
+  - [**unknownRoute**](#unknownroute)  
+  - [**builder**](#builder)  
+  - [**pageBuilder**](#pagebuilder)  
+  - [**shouldUseCupertinoPage**](#shouldusecupertinopage)  
+  - [**transitionsBuilder**](#transitionsbuilder)  
+  - [**transitionDuration**](#transitionduration)  
+  - [**onNavigate**](#onnavigate)  
+  - [**onNavigateBack**](#onnavigateback)  
+  - [**debugPrintWhenRouted**](#debugprintwhenrouted)  
+- [**Navigation**](#navigation)  
+  - [**Imperative navigation**](#imperative-navigation)  
+  - [**Declarative navigation**](#declarative-navigation)  
+  - [**Pageless navigation**](#pageless-navigation)  
+    - [**Push a Widget route**](#push-a-widget-route)  
+    - [**Dialogs and Sheets**](#dialogs-and-sheets)  
+    - [**Show bottom sheets, snackBars and drawers that depend on the Scaffold**](#show-bottom-sheets,-snackBars-and-drawers-that-depend-on-the-scaffold)  
+- [**InjectedNavigator**](#injectednavigator)  
+  - [**routes**](#routes)  
+  - [**routes**](#routes)  
+  - [**routes**](#routes)  
+## Setting Navigator 2
+To set navigator 2 you only need to define a global `InjectedNavigator` final variable and use `MaterialApp.router` or `CupertinoApp.router` like this:
+
+```dart
+final myNavigator = RM.injectNavigator(
+  routes: {
+    ... 
+  },
+);
+
+class MyApp extends StatelessWidget {
+  const MyApp({Key? key}) : super(key: key);
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp.router(
+      routeInformationParser: myNavigator.routeInformationParser,
+      routerDelegate: myNavigator.routerDelegate,
+    );
+  }
+}
+```
+
+
 ## InjectedNavigator
 ### routes
 The first step to set Navigator 2 API is to define how route names are mapped to their corresponding pages using `RM.injectNavigator` method:
@@ -69,7 +118,7 @@ The map entries of the `routes` parameter can be:
 
     But if you are in page `'/'` and you navigate to `/page1/page11/page111/page1111` using `myNavigator.to` method, the route stack will hold only two pages: `['/', '/page1/page11/page111/page111']`.
 
-    You can navigate to `/page1/page11/page111/page1111` and inflate all intermediate routes using `myNavigator.toDeeply`. [see later]().
+    You can navigate to `/page1/page11/page111/page1111` and inflate all intermediate routes using `myNavigator.toDeeply`. For more information see [**Imperative navigation**](#imperative-navigation) .
 
     You can simplify the routes above using `RouteWidget`:
     ```dart
@@ -181,22 +230,22 @@ The map entries of the `routes` parameter can be:
     * For custom page transition animation:
         You can dedicate a particular page transition to a specified route.
         ```dart
-              final myNavigator = RM.injectNavigator(
-                // Default transition
-                transitionDuration: RM.transitions.leftToRight(),
-                routes: {
-                  '/': (_) => HomePage(),
-                  '/Page1': (_) => RouteWidget(
-                        builder: (_) => Page1(),
-                        // You can use one of the predefined transitions
-                        transitionsBuilder: (context, animation, secondAnimation, child) {
-                          // Custom transition implementation
-                          return ...;
-                        },
-                      ),
-                  '/page2': (_) => Page2(),
-                },
-              );
+        final myNavigator = RM.injectNavigator(
+          // Default transition
+          transitionDuration: RM.transitions.leftToRight(),
+          routes: {
+            '/': (_) => HomePage(),
+            '/Page1': (_) => RouteWidget(
+                  builder: (_) => Page1(),
+                  // You can use one of the predefined transitions
+                  transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                    // Custom transition implementation
+                    return ...;
+                  },
+                ),
+            '/page2': (_) => Page2(),
+          },
+        );
         ```
         pages `'/'` and `'/page2'` will use the default transition whereas `'/page1'` will use its own defined custom page transition. [See later]()
     * For sub routes (nested routes):
@@ -248,7 +297,7 @@ To navigate to pageless routes, show dialogs and snackBars without `BuildContext
   RM.navigate.toDialog(AlertDialog( ... ));
   RM.scaffoldShow.snackbar(SnackBar( ... ));
   ```
-For more information on navigation see [see later]()
+For more information on navigation see [**Navigation**](#navigation)
 
 ### initialLocation
   By default when the app first tarts it will route to `'/'`. You can change this default behavior by setting the `initialLocation`.
@@ -334,6 +383,11 @@ MaterialPageArgument({
 })
 ```
 ### shouldUseCupertinoPage
+By default pages are wrapped with the appropriate `MaterialPage` ro `CupertinoPage` depending on whether you use `MaterialApp.router` or `CupertinoApp.router`.
+
+If you want to use `MaterialApp.router` and wrap the pages with `CupertinoPage` , set `shouldUseCupertinoPage` to true. 
+
+You can use `pageBuilder` for more customization.
 ### transitionsBuilder
 By default, depending on the target platform, Flutter choses the adequate page transition animation for all routes.
 
@@ -450,7 +504,7 @@ Here if the app is navigating back from sign in form page and if the form is not
 
 If the user chooses No, the app stays in the sign form page. In contrast if the user choose YES, the app is forcefully popped and both the `Dialog` and the sign in form page are removed from the routing stack.
 
-## debugPrintWhenRouted
+### debugPrintWhenRouted
 If set to true, a message is printed in the console informing us about the state of the navigation.
 
 
@@ -470,6 +524,376 @@ InjectedNavigator injectNavigator({
   bool? Function(RouteData)? onNavigateBack,
   bool debugPrintWhenRouted = false,
 })
-````
+```
+
+## Navigation
+After defining `InjectedNavigator` variable and setting `MaterialApp.router`, your app is ready for navigation witch can be done imperatively or declaratively.
+### Imperative navigation
+To navigate imperatively, we use one of the methods defined in our `InjectedNavigator` object which we suppose to name `myNavigator`: 
+* `myNavigator.to('/page1')`:  
+Here '`/page1'` route will be added on top of the route stack.
+  If you are used to Navigator 1 API, `myNavigator.toNamed('/page1')` is exactly equivalent to `RM.navigate.to('/page1')`. You still can use both with Navigator 2.
+  ```dart
+  Future<T?> to<T extends Object?>(
+    String routeName, {
+    Object? arguments,
+    Map<String, String>? queryParams,
+    bool fullscreenDialog = false,
+    bool maintainState = true,
+    Widget Function(BuildContext, Animation<double>, Animation<double>, Widget)? transitionsBuilder,
+  })
+  ```
+  You can pass `arguments` or `queryParams` to the route. You can also decide whether the route is `fullscreenDialog` and whether to `maintainsState` or not.
+  You can also override the global page transition with the one you define here via the `transitionBuilder` parameter. The `transitionBuilder` defined here will be applied to this particular navigation call. Any further call of `myNavigator.to` method will use the default page transition.
+
+  You can wait for results from the push route:
+  ```dart
+      onPressed: ()async {
+       final result = await myNavigator.to('/page1');
+       //  On page `'/page1'`, if you call `myNavigator.back('This is the result')`
+       print(result); // prints 'This is the result'
+      }
+  ```
+
+* `myNavigator.toDeeply('/page1/page11')`: Deeply navigate to the given routeName. Deep navigation means that the root stack is cleaned and pages corresponding to sub paths are added to the stack.
+  Suppose our navigator is :
+  ```dart
+   final myNavigator = RM.injectNavigator(
+     routes: {
+       '/': (RouteData data) => HomePage(),
+       '/page1': (RouteData data) => Page1(),
+       '/page1/page11': (RouteData data) => Page11(),
+       '/page1/page11/page111': (RouteData data) => Page111(),
+     },
+   );
+  ```
+  On app start up, the route stack is `['/']`.
+  If we call `myNavigator.to('/page1/page11/page111')`, the route stack is `['/', '/page1/page11/page111']`.
+  In contrast, if we invoke `myNavigator.toDeeply('/page1/page11/page111')`, the route stack is `['/', '/page1', '/page1/page11', '/page1/page11/page111']`.
+
+* `myNavigator.toReplacement('/page1')`:  Here '`/page1'` route will be added on top of the route stack and the last page will be removed.
+  This is exactly equivalent to `RM.navigate.toReplacementNamed('/page1')`. You still can use both with Navigator 2.
+  ```dart
+  Future<T?> toReplacement<T extends Object?, TO extends Object?>(
+    String routeName, {
+    TO? result,
+    Object? arguments,
+    Map<String, String>? queryParams,
+    bool fullscreenDialog = false,
+    bool maintainState = true,
+  })
+  ```
+
+* `myNavigator.toAndRemoveUntil('/page1')`:  Here '`/page1'` route will be added on top of the route stack and all the previous routes until meeting the route with defined route name `untilRouteName` are removed.
+  If the argument `untilRouteName` is not defined, all previous pages are removed.
+  This is exactly equivalent to `RM.navigate.toNamedAndRemoveUntil('/page1')`. You still can use both with Navigator 2.
+  ```dart
+  Future<T?> toAndRemoveUntil<T extends Object?>(
+    String newRouteName, {
+    String? untilRouteName,
+    Object? arguments,
+    Map<String, String>? queryParams,
+    bool fullscreenDialog = false,
+    bool maintainState = true,
+  })
+  ```
+    
+* `myNavigator.back()`:  Pop the top-most route off the route stack.
+  You can pass a result to complete the future that had been returned from pushing the popped route.
+  This is exactly equivalent to `RM.navigate.back()`. You still can use both with Navigator 2.
+  ```dart
+  void back<T extends Object>([T? result])
+  ```
+
+* `myNavigator.forceBack()`:  Pop the top-most route off the route stack with all pageless route associated with it and without calling `onNavigateBack` hook.
+  This is exactly equivalent to `RM.navigate.forceBack()`.
+  ```dart
+  void forceBack<T extends Object>([T? result])
+  ```
+
+  **The difference between `back` and `forceBack`:**
+  `back` invokes `onNavigateBack` hook and pops the top most route carelessly its a page or pageless route. For example, if a `Dialog` (a `Dialog` is an example pageless route) is displayed and we invoke `back`, only the Dialog is popped off.
+  In Contrast `forceBack` does not invoke `onNavigateBack` hook and pops the top most page route with all pageless routes associated with it. For example, if a `Dialog` is displayed and we invoke `forceBack`, the dialog and the top most page route are popped off.
+
+  Here is an example where we want to prevent the user from leaving the from page before save data:
+   ```dart
+  final myForm = RM.injectForm();
+
+  //
+  final myNavigator = RM.injectNavigator(
+    onNavigateBack: (RouteData data) {
+      final backFrom = data.location;
+
+      // an InjectedForm is dirty when data is modified and not saved yet
+      if (backFrom == '/SingInFormPage' && myForm.isDirty) {
+        RM.navigate.toDialog(
+          AlertDialog(
+            content: Text('The form is not saved yet! Do you want to exit?'),
+            actions: [
+              ElevatedButton(
+                // Pop off hte Dialog and exit the SingInFormPage
+                onPressed: () => RM.navigate.forceBack(),
+                child: Text('Yes'),
+              ),
+              ElevatedButton(
+                // Pop off hte Dialog and stay in the SingInFormPage
+                onPressed: () => RM.navigate.back(),
+                child: Text('No'),
+              ),
+            ],
+          ),
+        );
+
+        return false;
+      }
+    },
+    routes: {
+      '/SingInFormPage': (RouteData data) => SingInFormPage(),
+      '/homePage': (RouteData data) => HomePage(),
+    },
+  );
+
+* `myNavigator.backUntil('/page1')`:  Navigate back and remove all the previous routes until meeting the route with defined name.
+  This is exactly equivalent to `RM.navigate.backUntil('/page1')`.
+  ```dart
+  void backUntil(String untilRouteName)
+  ```
+### Declarative navigation
+
+In declarative navigation you have access to a copy of the route stack and you have the freedom to return a new stack the way you like.
+
+```dart
+myNavigator.setRouteStack(
+  (pages){
+    // exposes a copy of the current route stack
+    return [...newPagesList];
+  }
+)
+```
+
+By default the exposes copy of route stack is that of the root route stack. If you are working with nested routes, each sub route will have its own stack.
+
+To declaratively set the stack of a sub route use the `subRouteName` parameter.
 
 
+```dart
+myNavigator.setRouteStack(
+  (pages){
+    // exposes a copy of the current route stack
+    return [...newPagesList];
+  },
+  subRouteName: '/page1',
+)
+```
+### Pageless navigation
+Here is a quote from [Flutter documentation](https://docs.google.com/document/d/1Q0jx0l4-xymph9O6zLaOY4d_f7YFpNWX_eGbzYxr9wY/edit#heading=h.8ekjskfa3zkl):
+
+>> The section introduces the concept of Pages to the Navigator and divides the Routes managed by the Navigator into two groups: Some Routes are backed by a Page, others are not. The latter are called pageless Routes. 
+
+### Push a Widget route
+```dart
+ RM.navigate.to(NextPage()); 
+```
+You can specify a name to the route  (e.g., "/settings"). It will be used with `backUntil`, `toAndRemoveUntil`, `toAndRemoveUntil`, and `toNamedAndRemoveUntil`.
+```dart
+ RM.navigate.to(NextPage(), name: '/routeName');
+
+ // calling backUntil:
+RM.navigate.backUntil('/routeName'); // Flutter: popUntil
+```
+### Dialogs and Sheets
+Dialogs when displayed are pushed into the route stack. It is for this reason, in states_rebuilder, dialogs are treated as navigation:
+
+In Flutter to show a dialog:
+```dart
+showDialog<T>(
+    context: navigatorState.context,
+    builder: (_) => Dialog(),
+);
+```
+In states_rebuilder to show a dialog:
+
+```dart
+RM.navigate.toDialog(Dialog());
+```
+For sure, states_rebuilder is less boilerplate, but it is also more intuitive.
+In states_rebuilder we make it clear that we are navigating to the dialog, so to close a dialog, we just pop it from the route stack.
+
+So states_rebuilder follows the naming convention as in Flutter SDK, with the change from `show` in Flutter to` to` in states_rebuilder.
+
+#### Show a material dialog:
+```dart
+ RM.navigate.toDialog(DialogWidget()); // Flutter: showDialog
+```
+
+#### Show a cupertino dialog:
+```dart
+ RM.navigate.toCupertinoDialog(CupertinoDialogWidget()); // Flutter: showCupertinoDialog
+```
+
+#### Show a Cupertino dialog:
+```dart
+ RM.navigate.toBottomSheet(BottomSheetWidget()); // Flutter: showModalBottomSheet
+```
+
+#### Show a Cupertino dialog:
+```dart
+ RM.navigate.toCupertinoModalPopup(CupertinoModalPopupWidget()); // Flutter: showCupertinoModalPopup
+```
+
+For all other dialogs, menus, bottom sheets, not mentioned here, you can use is as defined by flutter using `RM.context`:
+example:
+```dart
+ showSearch(
+     context: RM.context, 
+     delegate: MyDelegate(),
+ )
+```
+### Show bottom sheets, snackBars and drawers that depend on the Scaffold
+
+Some side effects require a BuildContext of a scaffold child widget.
+
+In state_states_rebuilder to be able to display them outside the widget tree without explicitly specifying the BuildContext, we need to tell states_rebuild which BuildContext to use first.
+
+This can be done either:
+
+```dart
+    onPressed: () {
+       RM.scaffold.context= context;
+       RM.scaffold.showBottomSheet(...);
+    }
+```
+Or 
+
+```dart
+    onPressed: () {
+      modelRM.setState(
+        (s)=> doSomeThing(),
+        context: context,
+        onData: (_,__) {
+          RM.scaffold.showBottomSheet(...);
+        },
+      ),
+    }
+  }
+```
+
+If you have one of the states_rebuilder widgets that is a child of the `Scaffold`, you no longer need to specify a `BuildContext`. The `BuildContext` of this widget will be used.
+
+Since `SnackBars`, for example, depend on `ScaffoldState` and aren't pushed to the route stack, we don't treat them as navigation like we did with dialogs.
+
+To distinguish them from Dialogs and to emphasize that they need a Scaffold-related `BuildContext`, we use `RM.scaffold` instead of `RM.navigate`.
+
+### Show a persistent bottom-sheet:
+```dart
+ RM.scaffold.showBottomSheet(BottomSheetWidget()); // Flutter: Scaffold.of(context).showBottomSheet
+```
+### Show a snackbar:
+```dart
+ RM.scaffold.showSnackBar(SnackBarWidget()); // Flutter: Scaffold.of(context).showSnackBar
+```
+### Open a drawer:
+```dart
+ RM.scaffold.openDrawer(); // Flutter: Scaffold.of(context).openDrawer
+```
+
+### Open a drawer:
+```dart
+ RM.scaffold.openEndDrawer(); // Flutter: Scaffold.of(context).openEndDrawer
+```
+For anything, not mentioned here, you can use the scaffoldState exposed by states_rebuilder.
+
+## InjectedNavigator reactivity
+The defined InjectedNavigator is of type `ReactiveModel<RouteData>`. So it is reactive and can be listen to using `ReactiveStatelessWidget`, `OnBuilder` widgets.
+
+
+## Page transition animation
+Pages are transited using the default `Flutter` animation depending on the target platform.
+
+Page transition can be customized for there levels: 
+
+1. Global page transition level
+  While defining `InjectedNavigator` object, you can set your custom page transition animation to be used for all route transitions.
+  ```dart
+   final myNavigator = RM.injectNavigator(
+     transitionsBuilder: (context, animation, secondaryAnimation, child) {
+       return // Your page transition implementation
+     },
+     routes: {
+       ... 
+     },
+   );
+  ```
+
+2. Route transition level
+   You can dedicate a particular page transition to a specific route while other routes still use the default page transition.
+    ```dart
+    final myNavigator = RM.injectNavigator(
+      // Default transition
+      transitionDuration: RM.transitions.leftToRight(),
+      routes: {
+        '/': (_) => HomePage(),
+        '/Page1': (_) => RouteWidget(
+              builder: (_) => Page1(),
+              // You can use one of the predefined transitions
+              transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                  // Custom transition implementation
+                return ...;
+              },
+            ),
+        '/page2': (_) => Page2(),
+      },
+    );
+    ```
+    Pages `'/'` and `'/page2'` will use the default transition whereas `'/page1'` will use its own defined custom page transition.
+
+3. Navigation call level level
+   You can customize the page transition for a particular navigation call:
+    ```dart
+    myNavigator.to(
+      '/page1',
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        // Custom transition implementation
+        return ...;
+      },
+    )
+    ```   
+    The defined transition here will be used once for this navigation call.Any further call of `myNavigator.to` method will use the default page transition or the route transition in case it is used.
+
+You are free to defined the transition you want using the parameters exposed by `transitionBuilder`.  For example:
+```dart
+final myNavigator = RM.injectNavigator(
+  transitionsBuilder: (context, animation, secondaryAnimation, child) {
+    return FadeTransition(
+      opacity: animation.drive(
+        CurveTween(curve: Curves.easeIn),
+      ),
+      child: child,
+    );
+  },
+  routes: {
+    ...
+  },
+);
+```
+
+You can also use one of the predefined page transitions:
+
+```dart
+RM.transitions.bottomToUP();
+RM.transitions.upToBottom();
+RM.transitions.leftToRight();
+RM.transitions.rightToLeft();
+RM.transitions.none(); // Pages are transited instantly without animation
+```
+
+Other predefined page transitions can be added in the future.
+
+## Nested (sub) routes
+
+
+
+## Redirection
+
+## `myNavigator.canPop`
+## `myNavigator.routeData`

@@ -1,31 +1,41 @@
+<!-- TODO: change to master: /tree/dev/examples/ ==> /tree/master/examples/  -->
+
 This is an easy to use implementation of the new Navigator version 2 API.
 
 
 # Table of Contents <!-- omit in toc --> 
 - [**Setting Navigator 2**](#setting-navigator-2)  
 - [**InjectedNavigator**](#injectednavigator)  
-  - [**routes**](#routes)  
-  - [**initialLocation**](#initiallocation)  
-  - [**unknownRoute**](#unknownroute)  
-  - [**builder**](#builder)  
-  - [**pageBuilder**](#pagebuilder)  
-  - [**shouldUseCupertinoPage**](#shouldusecupertinopage)  
-  - [**transitionsBuilder**](#transitionsbuilder)  
-  - [**transitionDuration**](#transitionduration)  
-  - [**onNavigate**](#onnavigate)  
-  - [**onNavigateBack**](#onnavigateback)  
-  - [**debugPrintWhenRouted**](#debugprintwhenrouted)  
+  - [routes](#routes)  
+  - [initialLocation](#initiallocation)  
+  - [unknownRoute](#unknownroute)  
+  - [builder](#builder)  
+  - [pageBuilder](#pagebuilder)  
+  - [shouldUseCupertinoPage](#shouldusecupertinopage)  
+  - [transitionsBuilder](#transitionsbuilder)  
+  - [transitionDuration](#transitionduration)  
+  - [onNavigate](#onnavigate)  
+  - [onNavigateBack](#onnavigateback)  
+  - [debugPrintWhenRouted](#debugprintwhenrouted)  
 - [**Navigation**](#navigation)  
-  - [**Imperative navigation**](#imperative-navigation)  
-  - [**Declarative navigation**](#declarative-navigation)  
-  - [**Pageless navigation**](#pageless-navigation)  
-    - [**Push a Widget route**](#push-a-widget-route)  
-    - [**Dialogs and Sheets**](#dialogs-and-sheets)  
-    - [**Show bottom sheets, snackBars and drawers that depend on the Scaffold**](#show-bottom-sheets,-snackBars-and-drawers-that-depend-on-the-scaffold)  
-- [**InjectedNavigator**](#injectednavigator)  
-  - [**routes**](#routes)  
-  - [**routes**](#routes)  
-  - [**routes**](#routes)  
+  - [Imperative navigation](#imperative-navigation)  
+  - [Declarative navigation](#declarative-navigation)  
+  - [Pageless navigation](#pageless-navigation)  
+    - [Push a Widget route](#push-a-widget-route)  
+    - [Dialogs and Sheets](#dialogs-and-sheets)  
+    - [Show bottom sheets, snackBars and drawers that depend on the Scaffold](#show-bottom-sheets,-snackBars-and-drawers-that-depend-on-the-scaffold)  
+- [**InjectedNavigator reactivity**](#injectednavigator-reactivity)  
+- [**Page transition animation**](#page-transition-animation)  
+    - [Global level transition](#global-level-transition)  
+    - [Route level transition](#route-level-transition)  
+    - [Navigation call level transition](#navigation-call-level-transition)  
+    - [Customized primary and secondary animation](#customized-primary-and-secondary-animation)  
+- [**Nested routes**](#nested-routes)  
+- [**Redirection**](#redirection)   
+    - [Route level redirection](#route-level-redirection)  
+    - [Global redirection](#global-redirection)  
+    - [Cyclic redirection](#cyclic-redirection)  
+
 ## Setting Navigator 2
 To set navigator 2 you only need to define a global `InjectedNavigator` final variable and use `MaterialApp.router` or `CupertinoApp.router` like this:
 
@@ -167,7 +177,7 @@ The map entries of the `routes` parameter can be:
 
             // The location we are redirected from.
             // For example `books/1/authors`
-            final redirectedFrom = data.redirectedFrom; 
+            final redirectedFrom = data.redirectedFrom.location; 
             return Authors();
         },
         '/authors/:authorId': (RouteData data) {
@@ -179,10 +189,10 @@ The map entries of the `routes` parameter can be:
     From the exposed `RouteData` we can get useful routing information. Let's suppose we are navigating to `books/1` url:
     * `RouteData.location`: holds the current location we are navigating to. (`books/1` in our example).
     * `RouteData.path`: the current resolved route path.(`books/:bookId` in our example).
-    * `RouteData.baseLocation`: the base parent location.(`/` in our example). [see later]()
+    * `RouteData.baseLocation`: the base parent location.(`/` in our example). <!-- [see later]() -->
     * `RouteData.pathParams`: a map of extracted path parameters.(`{'bookId'; '1'}` in our example).
     * `RouteData.queryParams`: a map of extracted query parameters.(`{}` in our example). But if the navigation url is `books/1?q=1`, the `queryParams` equals `{'q': '1'}`;
-    * `RouteData.redirectedFrom`: the location we are redirected from.(`null` in our example). But if we are navigating to `books/1/authors` we will be redirected to `/authors` route. From their we `redirectedFrom` will be equal to `books/1/authors`. [see later]()
+    * `RouteData.redirectedFrom`: the `RouteData` we are redirected from.(`null` in our example). But if we are navigating to `books/1/authors` we will be redirected to `/authors` route. From their we `redirectedFrom.location` will be equal to `books/1/authors`. See[**Redirection**](#redirection) for more information
     
 * Custom Regular expression routes:
     ```dart
@@ -259,7 +269,7 @@ The map entries of the `routes` parameter can be:
           },
         );
         ```
-        pages `'/'` and `'/page2'` will use the default transition whereas `'/page1'` will use its own defined custom page transition. [See later]()
+        pages `'/'` and `'/page2'` will use the default transition whereas `'/page1'` will use its own defined custom page transition. See [**Page transition animation**](#page-transition-animation)  section for detailed information.
     * For sub routes (nested routes):
         ```dart
             // '/page5' is the name of the sub route
@@ -277,9 +287,7 @@ The map entries of the `routes` parameter can be:
             ),
         ```
         Each sub route has its own stack of pages.
-        The builder method is used to wrap the route outlet inside another widget. Only the outlet widget  will be animated on page transition. [See later]()
-
-
+        The builder method is used to wrap the route outlet inside another widget. Only the outlet widget  will be animated on page transition. See [**Nested routes**](#nested-routes) for more information.
 
 To navigate imperatively:
 
@@ -327,7 +335,7 @@ routes: {
 
 When the app first starts and if the initial location is set to `/page1/page11/page111/page1111`, the route stack will hold `['/', '/page1', '/page1/page11', '/page1/page11/page111', '/page1/page11/page111/page111']`. That is, the five pages are inflated on top of each other.
 
-The same thing happens in deep linking. [see later]()
+The same thing happens in deep linking. <!-- [see later]() -->
 
 ### unknownRoute
 By default if the location fails to resolve to any of the known routes, a 404 widget is displayed. 
@@ -365,13 +373,11 @@ In the following example the entire app is wrapped with a `Scaffold` that has an
       // need to use the Builder widget
      return Scaffold(
        appBar: AppBar(
-         title: OnReactive( // It reactive to routeData
-           () => Builder( // Needed only to get a child BuildContext
+         title:Builder( // Needed only to get a child BuildContext
              builder: (context) {
                final location = context.routeData.location;
                return Text('Routing to: $location');
              },
-           ),
          ),
        ),
        body: routeOutlet,
@@ -384,10 +390,9 @@ In the following example the entire app is wrapped with a `Scaffold` that has an
  );
 ```
 
-The builder callback exposes the route outlet widget. You can also obtain the route outlet widget in any of the child widget tree using `context.routeOutlet` relying of the InheritedWidget mechanism.
+The builder callback exposes the route outlet widget. You can also obtain the route outlet widget in any of the child widget tree using `context.routeOutlet` relying of the `InheritedWidget` mechanism.
 
-Notice that the `InjectedNavigator` is a reactive state so we can listen to it using `ReactiveStatelessWidget`. [see late]()
-
+Notice that the `InjectedNavigator` is a reactive state so we can listen to it using `ReactiveStatelessWidget`. See [**InjectedNavigator reactivity**](#injectednavigator-reactivity).
 
 ### pageBuilder
 By default pages are wrapped with the appropriate `MaterialPage` ro `CupertinoPage` depending on whether you use `MaterialApp.router` or `CupertinoApp.router`.
@@ -460,7 +465,7 @@ You can also force pages to transit without animation using `RM.transitions.none
  );
 ```
 
-The `transitionsBuilder` defined here will be use for all routes. In case you want, you have the ability to override this global behavior for a particular route or just for a particular call of navigation.[see later]()
+The `transitionsBuilder` defined here will be use for all routes. In case you want, you have the ability to override this global behavior for a particular route or just for a particular call of navigation.See [**Page transition animation**](#page-transition-animation) for detailed discussion.
 
 ### transitionDuration
 Define a duration for the transition animation.
@@ -468,7 +473,7 @@ Define a duration for the transition animation.
 This is a call back that fires every time a location is successfully resolved and just before navigation.
 You can use this callback for globule redirection.
 
-It exposes the current state of the `InjectedNavigator`  (`RouteData`).
+It exposes the current state of the `InjectedNavigator` (`RouteData`).
 
 Let's take this example:
 ```dart
@@ -497,7 +502,9 @@ If the app is navigating to `'/homePage'` and if the user is not signed yet, the
 Also if the app is navigating to `'/signInPage'` and if the user is already signed, the app is redirected to navigate to the home screen. 
 
 You can check for any property the `RouteData` exposes.
-[see later]()
+Head to [**Redirection**](#redirection)  section for more information.
+
+See `onNavigate` en action following this [example](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex_006_5_navigation/lib/ex08_on_navigate_redirection_from.dart).
 
 ### onNavigateBack
 This callback is fired every time a route is removed and the app navigate back.
@@ -538,6 +545,7 @@ Here if the app is navigating back from sign in form page and if the form is not
 
 If the user chooses No, the app stays in the sign form page. In contrast if the user choose YES, the app is forcefully popped and both the `Dialog` and the sign in form page are removed from the routing stack.
 
+Here is a working [example](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex_006_5_navigation/lib/ex10_on_back_navigation.dart) using `onNavigateBack`.
 ### debugPrintWhenRouted
 If set to true, a message is printed in the console informing us about the state of the navigation.
 
@@ -564,6 +572,7 @@ InjectedNavigator injectNavigator({
 After defining `InjectedNavigator` variable and setting `MaterialApp.router`, your app is ready for navigation witch can be done imperatively or declaratively.
 ### Imperative navigation
 To navigate imperatively, we use one of the methods defined in our `InjectedNavigator` object which we suppose to name `myNavigator`: 
+
 * `myNavigator.to('/page1')`:  
 Here '`/page1'` route will be added on top of the route stack.
   If you are used to Navigator 1 API, `myNavigator.to('/page1')` is exactly equivalent to `RM.navigate.toNamed('/page1')`. You still can use both with Navigator 2.
@@ -589,6 +598,8 @@ Here '`/page1'` route will be added on top of the route stack.
       }
   ```
 
+  This is a working [example](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex_006_5_navigation/lib/ex02_imperative_navigation.dart).
+
 * `myNavigator.toDeeply('/page1/page11')`: Deeply navigate to the given routeName. Deep navigation means that the root stack is cleaned and pages corresponding to sub paths are added to the stack.
   Suppose our navigator is :
   ```dart
@@ -604,6 +615,8 @@ Here '`/page1'` route will be added on top of the route stack.
   On app start up, the route stack is `['/']`.
   If we call `myNavigator.to('/page1/page11/page111')`, the route stack is `['/', '/page1/page11/page111']`.
   In contrast, if we invoke `myNavigator.toDeeply('/page1/page11/page111')`, the route stack is `['/', '/page1', '/page1/page11', '/page1/page11/page111']`.
+
+  This is a working [example](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex_006_5_navigation/lib/ex04_to_deeply_1.dart).
 
 * `myNavigator.toReplacement('/page1')`:  Here '`/page1'` route will be added on top of the route stack and the last page will be removed.
   This is exactly equivalent to `RM.navigate.toReplacementNamed('/page1')`. You still can use both with Navigator 2.
@@ -686,6 +699,9 @@ Here '`/page1'` route will be added on top of the route stack.
       '/homePage': (RouteData data) => HomePage(),
     },
   );
+  ```
+
+  Here is The working [example](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex_006_5_navigation/lib/ex09_on_back_navigation.dart).
 
 * `myNavigator.backUntil('/page1')`:  Navigate back and remove all the previous routes until meeting the route with defined name.
   This is exactly equivalent to `RM.navigate.backUntil('/page1')`.
@@ -719,6 +735,9 @@ myNavigator.setRouteStack(
   subRouteName: '/page1',
 )
 ```
+
+Here is The working [example](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex_006_5_navigation/lib/ex01_declarative_navigation.dart).
+
 ### Pageless navigation
 Here is a quote from [Flutter documentation](https://docs.google.com/document/d/1Q0jx0l4-xymph9O6zLaOY4d_f7YFpNWX_eGbzYxr9wY/edit#heading=h.8ekjskfa3zkl):
 
@@ -844,9 +863,9 @@ The defined InjectedNavigator is of type `ReactiveModel<RouteData>`. So it is re
 ## Page transition animation
 Pages are transited using the default `Flutter` animation depending on the target platform.
 
-Page transition can be customized for there levels: 
+Page transition can be customized for there levels:
 
-1. Global page transition level
+## Global level transition
   While defining `InjectedNavigator` object, you can set your custom page transition animation to be used for all route transitions.
   ```dart
    final myNavigator = RM.injectNavigator(
@@ -859,7 +878,7 @@ Page transition can be customized for there levels:
    );
   ```
 
-2. Route transition level
+## Route level transition
    You can dedicate a particular page transition to a specific route while other routes still use the default page transition.
     ```dart
     final myNavigator = RM.injectNavigator(
@@ -881,7 +900,7 @@ Page transition can be customized for there levels:
     ```
     Pages `'/'` and `'/page2'` will use the default transition whereas `'/page1'` will use its own defined custom page transition.
 
-3. Navigation call level level
+## Navigation call level transition
    You can customize the page transition for a particular navigation call:
     ```dart
     myNavigator.to(
@@ -923,11 +942,134 @@ RM.transitions.none(); // Pages are transited instantly without animation
 
 Other predefined page transitions can be added in the future.
 
-## Nested (sub) routes
+Head [Here](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex_006_5_navigation/lib/ex11_page_transition1.dart) to see different level of page transition animation example.
 
+## Customized primary and secondary animation
+
+You can get the page animation and secondary animation form any page using `context.animation` and `context.secondaryAnimation` relying on `InheritedWidget` principle.
+
+You can use the obtained animations to customize the incoming page animation.
+
+Here is an [**example**](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex_006_5_navigation/lib/12_page_transition2.dart) using this concept inspired form ResoCoder's tutorial, [**Flutter custom staggered page transition animation**]( https://resocoder.com/2020/05/26/flutter-custom-staggered-page-transition-animation-tutorial/).
+
+
+## Nested routes
 
 
 ## Redirection
+Route redirection can be done in two levels, at route level and in global level.
+
+If a route is redirected in both route and global level, the route level takes the priority over the global redirection.
+### Route level redirection
+
+```dart
+  final InjectedNavigator myNavigator = RM.injectNavigator(
+     // Define your routes map
+     routes: {
+       '/': (RouteData data) => data.redirectTo('/home'),
+       '/home': (RouteData data) => Home(),
+        // redirect all paths that starts with '/home' to '/home' path
+       '/home/*': (RouteData data) => data.redirectTo('/home'),
+       // redirect dynamic links
+       '/books/:bookId/authors': (RouteData data) => data.redirectTo('/authors'),
+       '/authors': (RouteData data) {
+            // As we are redirected here from '/books/:bookId/authors' we can get the book id.
+           final bookId = data.pathParam['bookId'];
+
+            // The location we are redirected from.
+            // For example `books/1/authors`
+           final redirectedFrom = data.redirectedFrom.location; 
+           // Or inside Authors widget we use context.routeData.redirectedFrom.location
+           return Authors();
+        },
+     },
+   );
+```
+
+From the route you are redirected to, you can obtain information about the route you are redirected from via `RouteData.redirectedFrom` field.
+
+For example, from the route `/books/:bookId/authors` we are redirected to the `/authors` route. From the latter route we can get the bookId and display the author of the book.
+
+### Global redirection
+Global redirections are done inside `OnNavigate` callBack.
+```dart
+  final myNavigator = RM.injectNavigator(
+    onNavigate: (RouteData data) {
+      final toLocation = data.location;
+      if (toLocation != '/signInPage' && userIsNotSigned) {
+        return data.redirectTo('/signInPage');
+      }
+      if (toLocation == '/signInPage' && userIsSigned) {
+        return data.redirectTo('/homePage');
+      }
+      //You can also check query or path parameters
+      if (data.queryParams['userId'] == '1') {
+        return data.redirectTo('/superUserPage');
+      }
+    },
+    routes: {
+      '/signInPage': (RouteData data) => SignInPage(),
+      '/homePage': (RouteData data) => HomePage(),
+    },
+  );
+```
+
+
+If the user is not signed in and if he is navigating to any page other than the sign in page, he will be redirected to the sign in page.
+
+Form the sign in page, the user must sign in first to be able to continue. 
+
+From the `/signInPage` page we can get the location the user is redirected from and let him navigate to it.
+
+Here is what may the sign in method look like:
+```dart
+void signIn(String name, String password) async {
+  final success = await repository.signIn(name, password);
+  if(success){
+    // Here the user is successfully signed in.
+    final locationRedirectedFrom = context.routeData.redirectedFrom?.location;
+
+    if(locationRedirectedFrom != null){
+      // If the app is redirected form any location (deep link for example), it will continue navigate to it.
+      myNavigator.to(locationRedirectedFrom);
+    }else{
+      // If the app accesses the 'signInPage' directly without redirection, it will navigate to the home page for example.
+      myNavigator.to('homePage');
+    }
+  }
+}
+```
+
+Here is The full example [**example**](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex_006_5_navigation/lib/09_on_navigate_signin.dart) 
+
+### Cyclic redirection
+Do not fear cyclic redirection. If it happens the unknownRoute is pushed.
+
+```dart
+final navigator = RM.injectNavigator(
+  routes: {
+    '/': (data) => data.redirectTo('/home'),
+    '/home': (data) => const HomePage(),
+    // page1 redirect to itself
+    '/page1': (data) => data.redirectTo('/page1'),
+    // page2 redirect to page3 and page3 redirect back to page2
+    '/page2': (data) => data.redirectTo('/page3'),
+    '/page3': (data) => data.redirectTo('/page2'),
+    // /page4 route is redirect form onNavigate callback to page5
+    // and page5 redirect locally to page4
+    '/page4': (data) => const PageWidget(title: 'Never Reached Page'),
+    '/page5': (data) => data.redirectTo('/page4'),
+  },
+  onNavigate: (data) {
+    final location = data.location;
+    if (location == '/page4') {
+      return data.redirectTo('/page5');
+    }
+  },
+);
+```
+
+Here is the working [**example**](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex_006_5_navigation/lib/ex07_on_navigate_cyclic_redirect.dart) 
 
 ## `myNavigator.canPop`
 ## `myNavigator.routeData`

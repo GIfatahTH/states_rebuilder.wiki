@@ -80,8 +80,20 @@ The first step to set Navigator 2 API is to define how route names are mapped to
          // Or inside Page4 you can use `context.routeData.queryParams['age']`
          return Page4(age: age);
         },
+        '/page5/bookId': (RouteData data) {
+          // As deep link can have data out of boundary.
+          try {
+            final bookId = data.queryParams['bookId'];
+            final book = books[int.parse(bookId)];
+            return Page5(book: book);
+          } catch {
+            // bookId can be a non valid number or it can be greater than books length.
+            // Dispay the unknownRoute widget
+            return data.unknownRoute;
+          }
+        },
         // Using sub routes
-        '/page5': (RouteData data) => RouteWidget(
+        '/page6': (RouteData data) => RouteWidget(
               builder: (Widget routerOutlet) {
                 return MyParentWidget(
                   child: routerOutlet;
@@ -89,8 +101,8 @@ The first step to set Navigator 2 API is to define how route names are mapped to
                 )
               },
               routes: {
-                '/': (RouteData data) => Page5(),
-                '/page51': (RouteData data) => Page51(),
+                '/': (RouteData data) => Page6(),
+                '/page51': (RouteData data) => Page61(),
               },
             ),
      },
@@ -318,7 +330,29 @@ When the app first starts and if the initial location is set to `/page1/page11/p
 The same thing happens in deep linking. [see later]()
 
 ### unknownRoute
-The widget to display if the location fails to resolve to any of the known routes. It exposes the location url to go to.
+By default if the location fails to resolve to any of the known routes, a 404 widget is displayed. 
+
+You can set your custom 404 widget using the parameter `unknownRoute`. It exposes the location url to go to.
+
+As deep link can have data out of boundary, you can check for the validity of the extracted data and dispay the `unknownRoute` if data is not valid.
+```dart
+  final InjectedNavigator myNavigator = RM.injectNavigator(
+     routes: {
+        '/': (RouteData data) => Home(),
+        '/page1/bookId': (RouteData data) {
+          try {
+            final bookId = data.queryParams['bookId'];
+            final book = books[int.parse(bookId)];
+            return Page1(book: book);
+          } catch {
+            // bookId can be a non valid number or it can be greater than books length.
+            // Dispay the unknownRoute widget
+            return data.unknownRoute;
+          }
+        },
+     },
+   );
+```
 
 ### builder
 The builder parameters is used to wrap the router outlet widget with other widgets. 
@@ -532,7 +566,7 @@ After defining `InjectedNavigator` variable and setting `MaterialApp.router`, yo
 To navigate imperatively, we use one of the methods defined in our `InjectedNavigator` object which we suppose to name `myNavigator`: 
 * `myNavigator.to('/page1')`:  
 Here '`/page1'` route will be added on top of the route stack.
-  If you are used to Navigator 1 API, `myNavigator.toNamed('/page1')` is exactly equivalent to `RM.navigate.to('/page1')`. You still can use both with Navigator 2.
+  If you are used to Navigator 1 API, `myNavigator.to('/page1')` is exactly equivalent to `RM.navigate.toNamed('/page1')`. You still can use both with Navigator 2.
   ```dart
   Future<T?> to<T extends Object?>(
     String routeName, {

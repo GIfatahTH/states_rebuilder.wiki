@@ -45,7 +45,7 @@ classModel.setState((s) => s.name = 'Sleepy J');
 //👍 DO
 mapModel.setState((s) { s['key'] = newValue; });
 classModel.setState((s) { s.name = 'Joe Biden' });
-classModel.setState((s) { s..name = 'Joe Biden' });
+classModel.setState((s) => s..name = 'Joe Biden');
 
 
 ``` 

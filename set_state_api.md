@@ -40,7 +40,7 @@ final classModel = User(name: 'Joe Bryden').inj();
 
 //⛔ DON'T, it won't work
 mapModel.setState((s) => s['key'] = newValue);
-classModel.setState((s) => s.name = 'Sleepy Joe');
+classModel.setState((s) => s.name = 'Sleepy J');
 
 //👍 DO
 mapModel.setState((s) { s['key'] = newValue; });

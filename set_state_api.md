@@ -38,19 +38,22 @@ ElevatedButton(
 final mapModel = {}.inj<String, String>();
 final classModel = User(name: 'Joe Bryden').inj();
 
+//⛔ DON'T, it won't work
+mapModel.setState((s) => s['key'] = newValue);
+classModel.setState((s) => s.name = 'Sleepy Joe');
+
 //👍 DO
 mapModel.setState((s) { s['key'] = newValue; });
 classModel.setState((s) { s.name = 'Joe Biden' });
-//⛔ DON'T
-mapModel.setState((s) => s['key'] = newValue);
-classModel.setState((s) => s.name = 'Joe... B');
+classModel.setState((s) { s..name = 'Joe Biden' });
+
 
 ``` 
 ###### Why `⛔ DON'T`? Regarding this [issues](https://github.com/GIfatahTH/states_rebuilder/issues/198#issuecomment-861481080).
 
 <Br />
 
-* Dealing with Async future / stream:
+* Dealing with Async Future or Stream:
 > Methods can return stream, future, or simply sync objects,
 > states_rebuilder treats them all equally.
 ```dart

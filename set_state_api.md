@@ -17,7 +17,7 @@ model.state = newState;
 * For state of type bool:
 ```dart
 model.toggle();
-//equivalents to :
+// equivalents to:
 model.state = !model.state;
 ```
 * For any kind of state, whether immutable or mutable:

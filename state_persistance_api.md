@@ -107,7 +107,7 @@ If it is not defined and the model is not primitive, it will throw and `Argument
 * String: (String json)=> json;
 * bool: (String json)=> json =='1';
 If it is not defined and the model is not primitive, it will throw and `ArgumentError`.
-`persistStateProvider` if not defined the default storage provider initialized in the main method will be used.
+* `persistStateProvider` if not defined the default storage provider initialized in the main method will be used.
 
 
 > We will see later with more complex objects.

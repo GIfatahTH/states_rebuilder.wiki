@@ -1,5 +1,6 @@
 # Table of Contents <!-- omit in toc --> 
 - [**state mutation callback (fn)**](#state-mutation-callback-fn) 
+- [**stateInterceptor**](#stateinterceptor) 
 - [**sideEffects**](#sideeffects) 
 - [**debounceDelay**](#debounceDelay) 
 - [**throttleDelay**](#throttleDelay) 
@@ -88,6 +89,67 @@ While calling the mutation callback, states_rebuilder checks the return type:
 * If the return type is Future, a notification is emitted with `isWaiting` status flag, and the state waits for the result of the Future and once data is obtained, a notification is emitted with `onData` status flag.
 * If the return is Stream, a notification is emitted with `isWaiting` status flag, and the state subscribe to the stream, and emits a notification with `onData` status flag each time a data is emitted.
 * If an error is caught, a notification is emitted with `hasError` status flag and the `error` object.
+
+## stateInterceptor
+stateInterceptor is called after new state calculation and just before state mutation and notification. It exposes the current and the next snapState.
+
+You can ignore state mutation by returning the current snapState.
+
+Using stateInterceptor we can ignore the waiting or the error phase which is very useful in some practical use cases.
+
+Here is an example where the waiting and error states are ignored
+```dart
+return _counterState.setState(
+      (s) => myRepository.state.incrementAsync(counter),
+      //
+      // stateInterceptor is called after next state calculation, and just before
+      // state mutation. It exposes the current and the next snapState
+      stateInterceptor: (currentSnap, nextSnap) {
+        // if the next state will be the waiting or the error state,
+        // just return the current sate
+        if (!nextSnap.hasData) return currentSnap;
+        //
+        // This is the right place to do some state validation before mutation
+      },
+    );
+```
+Here is another use case where we add an item optimistically.
+
+```dart
+ void addTodo(String description) {
+    // cache the todo to add
+    final todoToAdd = Todo(
+      description: description,
+      // we have the id form the backend
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+    );
+    _todosRM.setState(
+      (s) async* {
+        // use stream
+        //
+        // yield the updated state
+        yield [
+          ..._todosRM.state,
+          todoToAdd,
+        ];
+        // call the server to add the todo
+        // we are optimistic and we expect to add it without problem
+        await repository.addTodo(todoToAdd);
+      },
+      stateInterceptor: (current, next) {
+        // skip the waiting state
+        if (next.isWaiting) return current;
+        if (next.hasError) {
+          // if the server fails to add the todo
+          // just return the last state before update.
+          return next.copyWith(
+            data: next.state.where((todo) => todo.id != todoToAdd.id).toList(),
+          );
+        }
+      },
+    );
+  }
+```
 
 ## sideEffects
 

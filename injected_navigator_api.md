@@ -1,5 +1,3 @@
-<!-- TODO: change to master: /tree/dev/examples/ ==> /tree/master/examples/  -->
-
 This is an easy to use implementation of the new Navigator version 2 API.
 
 
@@ -35,6 +33,9 @@ This is an easy to use implementation of the new Navigator version 2 API.
     - [Route level redirection](#route-level-redirection)  
     - [Global redirection](#global-redirection)  
     - [Cyclic redirection](#cyclic-redirection)  
+
+
+> For more simple and practical examples of navigation, please refer to the navigation's set of [examples](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex004_00_navigation
 
 ## Setting Navigator 2
 To set navigator 2 you only need to define a global `InjectedNavigator` final variable and use `MaterialApp.router` or `CupertinoApp.router` like this:
@@ -297,6 +298,7 @@ To navigate imperatively:
   myNavigator.toAndRemoveUntil('/page1', queryParam: {'id':'1'});
   myNavigator.back();
   myNavigator.backUntil('/page1');
+  myNavigator.removePage('/page1');
   ```
 
 To navigate declaratively:
@@ -313,6 +315,7 @@ To navigate declaratively:
 To navigate to pageless routes, show dialogs and snackBars without `BuildContext`:
 
   ```dart
+  myNavigator.toPageless(HomePage());
   RM.navigate.to(HomePage());
   RM.navigate.toDialog(AlertDialog( ... ));
   RM.scaffoldShow.snackbar(SnackBar( ... ));
@@ -362,6 +365,17 @@ As deep link can have data out of boundary, you can check for the validity of th
    );
 ```
 
+You can set the parameter `ignoreUnknownRoutes` to true to ignore all unknown routes and the app stays in the last known route.
+
+```dart
+  final InjectedNavigator myNavigator = RM.injectNavigator(
+    ignoreUnknownRoutes: true,
+     routes: {
+        '/': (RouteData data) => Home(),
+        ... 
+     },
+   );
+```
 ### builder
 The builder parameters is used to wrap the router outlet widget with other widgets. 
 
@@ -504,7 +518,7 @@ Also if the app is navigating to `'/signInPage'` and if the user is already sign
 You can check for any property the `RouteData` exposes.
 Head to [**Redirection**](#redirection)  section for more information.
 
-See `onNavigate` en action following this [example](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex_006_5_navigation/lib/ex08_on_navigate_redirection_from.dart).
+See `onNavigate` en action following this [example](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex004_00_navigation/lib/ex08_on_navigate_redirection_from.dart).
 
 ### onNavigateBack
 This callback is fired every time a route is removed and the app navigate back.
@@ -513,6 +527,18 @@ It can be used to prevent leaving a page unless data is validated.
  ```dart
   final myNavigator = RM.injectNavigator(
     onNavigateBack: (RouteData data) {
+      if(data == null){
+        // onNavigateBack is called with null data when the hard back button of Android 
+        // device is pressed with no page to go back to (the tack route length is one)
+
+        // Typically here we display a dialog to let the user to choose between staying 
+        // in the app or exiting
+
+        // return true, the app exists
+        // return false the app stay alive
+
+        return false;
+      }
       final backFrom = data.location;
       if (backFrom == '/SingInFormPage' && formIsNotSaved) {
         RM.navigate.toDialog(
@@ -545,7 +571,8 @@ Here if the app is navigating back from sign in form page and if the form is not
 
 If the user chooses No, the app stays in the sign form page. In contrast if the user choose YES, the app is forcefully popped and both the `Dialog` and the sign in form page are removed from the routing stack.
 
-Here is a working [example](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex_006_5_navigation/lib/ex10_on_back_navigation.dart) using `onNavigateBack`.
+Here is a working [example](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex004_00_navigation/lib/ex10_on_back_navigation.dart) using `onNavigateBack`.
+
 ### debugPrintWhenRouted
 If set to true, a message is printed in the console informing us about the state of the navigation.
 
@@ -565,6 +592,7 @@ InjectedNavigator injectNavigator({
   Redirect? Function(RouteData)? onNavigate,
   bool? Function(RouteData)? onNavigateBack,
   bool debugPrintWhenRouted = false,
+  bool ignoreUnknownRoutes =false,
 })
 ```
 
@@ -598,7 +626,7 @@ Here '`/page1'` route will be added on top of the route stack.
       }
   ```
 
-  This is a working [example](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex_006_5_navigation/lib/ex02_imperative_navigation.dart).
+  This is a working [example](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex004_00_navigation/lib/ex02_imperative_navigation.dart).
 
 * `myNavigator.toDeeply('/page1/page11')`: Deeply navigate to the given routeName. Deep navigation means that the root stack is cleaned and pages corresponding to sub paths are added to the stack.
   Suppose our navigator is :
@@ -616,7 +644,7 @@ Here '`/page1'` route will be added on top of the route stack.
   If we call `myNavigator.to('/page1/page11/page111')`, the route stack is `['/', '/page1/page11/page111']`.
   In contrast, if we invoke `myNavigator.toDeeply('/page1/page11/page111')`, the route stack is `['/', '/page1', '/page1/page11', '/page1/page11/page111']`.
 
-  This is a working [example](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex_006_5_navigation/lib/ex04_to_deeply_1.dart).
+  This is a working [example](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex004_00_navigation/lib/ex04_to_deeply_1.dart).
 
 * `myNavigator.toReplacement('/page1')`:  Here '`/page1'` route will be added on top of the route stack and the last page will be removed.
   This is exactly equivalent to `RM.navigate.toReplacementNamed('/page1')`. You still can use both with Navigator 2.
@@ -701,7 +729,7 @@ Here '`/page1'` route will be added on top of the route stack.
   );
   ```
 
-  Here is The working [example](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex_006_5_navigation/lib/ex09_on_back_navigation.dart).
+  Here is The working [example](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex004_00_navigation/lib/ex09_on_back_navigation.dart).
 
 * `myNavigator.backUntil('/page1')`:  Navigate back and remove all the previous routes until meeting the route with defined name.
   This is exactly equivalent to `RM.navigate.backUntil('/page1')`.
@@ -736,7 +764,7 @@ myNavigator.setRouteStack(
 )
 ```
 
-Here is The working [example](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex_006_5_navigation/lib/ex01_declarative_navigation.dart).
+Here is The working [example](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex004_00_navigation/lib/ex01_declarative_navigation.dart).
 
 ### Pageless navigation
 Here is a quote from [Flutter documentation](https://docs.google.com/document/d/1Q0jx0l4-xymph9O6zLaOY4d_f7YFpNWX_eGbzYxr9wY/edit#heading=h.8ekjskfa3zkl):
@@ -745,6 +773,7 @@ Here is a quote from [Flutter documentation](https://docs.google.com/document/d/
 
 ### Push a Widget route
 ```dart
+ myNavigator.toPageless(NextPage()); 
  RM.navigate.to(NextPage()); 
 ```
 You can specify a name to the route  (e.g., "/settings"). It will be used with `backUntil`, `toAndRemoveUntil`, `toAndRemoveUntil`, and `toNamedAndRemoveUntil`.
@@ -942,7 +971,7 @@ RM.transitions.none(); // Pages are transited instantly without animation
 
 Other predefined page transitions can be added in the future.
 
-Head [Here](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex_006_5_navigation/lib/ex11_page_transition1.dart) to see different level of page transition animation example.
+Head [Here](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex004_00_navigation/lib/ex11_page_transition1.dart) to see different level of page transition animation example.
 
 ## Customized primary and secondary animation
 
@@ -950,7 +979,7 @@ You can get the page animation and secondary animation form any page using `cont
 
 You can use the obtained animations to customize the incoming page animation.
 
-Here is an [**example**](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex_006_5_navigation/lib/12_page_transition2.dart) using this concept inspired form ResoCoder's tutorial, [**Flutter custom staggered page transition animation**]( https://resocoder.com/2020/05/26/flutter-custom-staggered-page-transition-animation-tutorial/).
+Here is an [**example**](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex004_00_navigation/lib/12_page_transition2.dart) using this concept inspired form ResoCoder's tutorial, [**Flutter custom staggered page transition animation**]( https://resocoder.com/2020/05/26/flutter-custom-staggered-page-transition-animation-tutorial/).
 
 
 ## Nested routes
@@ -1040,7 +1069,7 @@ void signIn(String name, String password) async {
 }
 ```
 
-Here is The full example [**example**](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex_006_5_navigation/lib/09_on_navigate_signin.dart) 
+Here is The full example [**example**](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex004_00_navigation/lib/09_on_navigate_signin.dart) 
 
 ### Cyclic redirection
 Do not fear cyclic redirection. If it happens the unknownRoute is pushed.
@@ -1069,7 +1098,7 @@ final navigator = RM.injectNavigator(
 );
 ```
 
-Here is the working [**example**](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex_006_5_navigation/lib/ex07_on_navigate_cyclic_redirect.dart) 
+Here is the working [**example**](https://github.com/GIfatahTH/states_rebuilder/blob/dev/examples/ex004_00_navigation/lib/ex07_on_navigate_cyclic_redirect.dart) 
 
 ## `myNavigator.canPop`
 ## `myNavigator.routeData`

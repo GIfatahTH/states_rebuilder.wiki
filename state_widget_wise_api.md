@@ -25,7 +25,7 @@ In states_rebuilder, we build on the concept of `InheritedWidget` to get what we
 First, we declare a global injected model to represent a single item.
 
 ```dart
-//Think to this a a global template to be used by items
+//Think of this as a global template to be used by items
 final itemData = RM.inject<ItemData>(()=> throw UnimplementedError());
 //throwing here because items are populated inside the ListView not here
 ```

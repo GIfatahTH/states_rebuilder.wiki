@@ -516,7 +516,7 @@ OnCRUDBuilder<T>(
 - Both used to listen to injected state.
 - In pessimistic mode they are equivalent.
 - In optimistic mode, the difference is in the onWaiting hook.
-  - In `OnBuilder.all` the onWaiting in never called.
+  - In `OnBuilder.all` the onWaiting is never called.
   - In `OnCRUDBuilder` the onWaiting is called while waiting for the backend service result.
 - `OnBuilder.all` has onData callback.
 - `OnCRUDBuilder` has onResult callback that exposes the return result for the backend service.

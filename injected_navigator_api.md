@@ -1,5 +1,9 @@
 This is an easy to use implementation of the new Navigator version 2 API.
 
+**IMPORTANT**
+Navigation is extract to its own package: [navigation_builder](https://pub.dev/packages/navigation_builder). it has the same api with minor changes.
+
+Now `states_rebuilder` use `navigation_builder` without any breaking changes compared to previous versions.
 
 # Table of Contents <!-- omit in toc --> 
 - [**Setting Navigator 2**](#setting-navigator-2)  
